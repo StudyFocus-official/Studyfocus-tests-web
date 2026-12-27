@@ -1,1 +1,722 @@
-<h1>Study Focus Tests - Coming Soon</h1>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Study Focus Tests — Free Bilingual Mock Tests & PYQs</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-hover: #273549;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    header {
+      background: rgba(15, 23, 42, 0.92);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(8px);
+    }
+    .header-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .lang-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .lang-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+    main {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 24px 16px 60px;
+    }
+    .hero {
+      margin-bottom: 24px;
+    }
+    .hero h1 {
+      font-size: 1.6rem;
+      margin-bottom: 6px;
+    }
+    .hero p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .search-input, .select-input {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    .search-input { flex: 1; min-width: 220px; }
+    .select-input { min-width: 200px; }
+    .search-input:focus, .select-input:focus { border-color: var(--accent); }
+    .chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      margin-bottom: 18px;
+    }
+    .chip {
+      white-space: nowrap;
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .chip:hover { background: var(--surface-hover); color: var(--text); }
+    .chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: transform 0.12s, border-color 0.12s;
+    }
+    .card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+    .badge-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(59, 130, 246, 0.16);
+      color: #93c5fd;
+    }
+    .badge.pyp {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fcd34d;
+    }
+    .card-title {
+      font-size: 1.02rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .card-meta {
+      color: var(--muted);
+      font-size: 0.83rem;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn.secondary {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn.secondary:hover { background: var(--surface-hover); }
+    .btn.success { background: var(--success); color: #052e16; }
+    .quiz-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      max-width: 820px;
+      margin: 0 auto;
+    }
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.2s;
+    }
+    .question-text {
+      font-size: 1.08rem;
+      font-weight: 500;
+      margin-bottom: 16px;
+      white-space: pre-wrap;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .option-btn {
+      text-align: left;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: 0.12s;
+    }
+    .option-btn:hover { border-color: var(--accent); }
+    .option-btn.selected {
+      border-color: var(--accent);
+      background: rgba(59, 130, 246, 0.15);
+    }
+    .option-btn.correct {
+      border-color: var(--success);
+      background: rgba(34, 197, 94, 0.16);
+    }
+    .option-btn.wrong {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.16);
+    }
+    .explanation {
+      background: var(--bg);
+      border-left: 3px solid var(--accent);
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+    }
+    .quiz-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .status {
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--muted);
+    }
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 20px 0;
+    }
+    .score-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+    }
+    .score-num { font-size: 1.6rem; font-weight: 700; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand" onclick="goHome()">
+        <span class="brand-dot"></span>
+        <span>Study Focus Tests</span>
+      </div>
+      <div class="lang-toggle" role="group" aria-label="Language toggle">
+        <button class="lang-btn active" id="langEn" onclick="setLang('en')">English</button>
+        <button class="lang-btn" id="langHi" onclick="setLang('hi')">हिन्दी</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Home / Test Browser -->
+    <section id="homeView">
+      <div class="hero">
+        <h1 id="heroTitle">Daily Bilingual Mock Tests & PYQs</h1>
+        <p id="heroSub">Fresh tests updated automatically every morning across India's major competitive exams.</p>
+      </div>
+
+      <div class="controls">
+        <input type="text" id="searchInput" class="search-input" placeholder="Search tests or exams..." oninput="renderTests()" />
+        <select id="examFilter" class="select-input" onchange="renderTests()">
+          <option value="all">All Exams</option>
+        </select>
+      </div>
+
+      <div class="chips" id="categoryChips"></div>
+      <div id="testsContainer" class="grid"></div>
+      <div id="homeStatus" class="status">Loading tests from Supabase...</div>
+    </section>
+
+    <!-- Quiz View -->
+    <section id="quizView" class="hidden">
+      <div class="quiz-box">
+        <div class="quiz-header">
+          <div>
+            <div id="quizTitle" style="font-weight:700; font-size:1.05rem;"></div>
+            <div id="quizMeta" class="card-meta"></div>
+          </div>
+          <button class="btn secondary" onclick="goHome()" id="backBtn">Back to Tests</button>
+        </div>
+
+        <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+        <div id="questionArea">
+          <div class="question-text" id="questionText"></div>
+          <div class="options" id="optionsContainer"></div>
+          <div class="explanation hidden" id="explanationBox"></div>
+        </div>
+
+        <div class="quiz-footer">
+          <button class="btn secondary" id="prevBtn" onclick="changeQuestion(-1)">Previous</button>
+          <span id="qCounter" class="card-meta"></span>
+          <div style="display:flex; gap:8px;">
+            <button class="btn" id="nextBtn" onclick="changeQuestion(1)">Next</button>
+            <button class="btn success hidden" id="submitBtn" onclick="showResults()">Submit Test</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Result View -->
+    <section id="resultView" class="hidden">
+      <div class="quiz-box">
+        <h2 style="margin-bottom:6px;" id="resultTitle">Test Complete!</h2>
+        <p class="card-meta" id="resultSub"></p>
+        <div class="score-grid">
+          <div class="score-card">
+            <div class="score-num" style="color:var(--success)" id="scoreCorrect">0</div>
+            <div class="card-meta">Correct</div>
+          </div>
+          <div class="score-card">
+            <div class="score-num" style="color:var(--danger)" id="scoreWrong">0</div>
+            <div class="card-meta">Wrong</div>
+          </div>
+          <div class="score-card">
+            <div class="score-num" style="color:var(--accent)" id="scorePercent">0%</div>
+            <div class="card-meta">Score</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn" onclick="reviewAnswers()">Review Answers</button>
+          <button class="btn secondary" onclick="goHome()">Back to All Tests</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Supabase connection (public publishable key)
+    const SUPABASE_URL = "https://satspcnzbkxayhxamfsu.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_fpsvh9G8w8R28H_veWToNQ_3M0BEF11";
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let lang = "en";
+    let categories = [];
+    let exams = [];
+    let tests = [];
+    let selectedCategory = "all";
+
+    let activeTest = null;
+    let activeQuestions = [];
+    let userAnswers = {};
+    let currentIndex = 0;
+    let isReviewMode = false;
+
+    function pickField(obj, candidates, fallback = "") {
+      for (const key of candidates) {
+        if (obj && obj[key] !== undefined && obj[key] !== null && String(obj[key]).trim() !== "") {
+          return obj[key];
+        }
+      }
+      return fallback;
+    }
+
+    function setLang(newLang) {
+      lang = newLang;
+      document.getElementById("langEn").classList.toggle("active", lang === "en");
+      document.getElementById("langHi").classList.toggle("active", lang === "hi");
+      document.getElementById("heroTitle").textContent =
+        lang === "hi" ? "दैनिक द्विभाषी मॉक टेस्ट और PYQ" : "Daily Bilingual Mock Tests & PYQs";
+      document.getElementById("heroSub").textContent =
+        lang === "hi"
+          ? "भारत की प्रमुख प्रतियोगी परीक्षाओं के लिए हर सुबह नए टेस्ट ऑटोमैटिकली अपडेट होते हैं।"
+          : "Fresh tests updated automatically every morning across India's major competitive exams.";
+      renderTests();
+      if (!document.getElementById("quizView").classList.contains("hidden")) {
+        renderQuestion();
+      }
+    }
+
+    async function init() {
+      const status = document.getElementById("homeStatus");
+      try {
+        const [catRes, examRes, testRes] = await Promise.all([
+          db.from("exam_categories").select("*"),
+          db.from("exams").select("*"),
+          db.from("test_series").select("*").order("created_at", { ascending: false })
+        ]);
+
+        if (testRes.error) {
+          throw testRes.error;
+        }
+
+        categories = catRes.data || [];
+        exams = examRes.data || [];
+        tests = testRes.data || [];
+
+        renderCategoryChips();
+        renderExamDropdown();
+        renderTests();
+
+        if (tests.length === 0) {
+          status.textContent = "No tests found yet. Make sure Row Level Security (RLS) allows public SELECT on test_series.";
+        } else {
+          status.classList.add("hidden");
+        }
+      } catch (err) {
+        console.error(err);
+        status.textContent = "Could not load tests: " + (err.message || "Check Supabase RLS policies for public SELECT access.");
+      }
+    }
+
+    function renderCategoryChips() {
+      const box = document.getElementById("categoryChips");
+      const allChip = `<button class="chip ${selectedCategory === "all" ? "active" : ""}" onclick="selectCategory('all')">All Categories</button>`;
+      const chips = categories.map((cat) => {
+        const name = pickField(cat, ["name", "category_name", "title"], "Category");
+        const active = String(selectedCategory) === String(cat.id) ? "active" : "";
+        return `<button class="chip ${active}" onclick="selectCategory('${cat.id}')">${name}</button>`;
+      });
+      box.innerHTML = allChip + chips.join("");
+    }
+
+    function selectCategory(catId) {
+      selectedCategory = catId;
+      renderCategoryChips();
+      renderExamDropdown();
+      renderTests();
+    }
+
+    function renderExamDropdown() {
+      const select = document.getElementById("examFilter");
+      const filteredExams = selectedCategory === "all"
+        ? exams
+        : exams.filter((e) => String(e.category_id) === String(selectedCategory));
+      select.innerHTML = `<option value="all">All Exams</option>` + filteredExams.map((e) => {
+        const name = pickField(e, ["name", "exam_name", "title"], "Exam");
+        return `<option value="${e.id}">${name}</option>`;
+      }).join("");
+    }
+
+    function renderTests() {
+      const container = document.getElementById("testsContainer");
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const examId = document.getElementById("examFilter").value;
+
+      const filtered = tests.filter((t) => {
+        const title = pickField(t, ["title", "test_title", "name"], "").toLowerCase();
+        const examObj = exams.find((e) => String(e.id) === String(t.exam_id));
+        const examName = examObj ? pickField(examObj, ["name", "exam_name", "title"], "").toLowerCase() : "";
+
+        if (selectedCategory !== "all" && examObj && String(examObj.category_id) !== String(selectedCategory)) {
+          return false;
+        }
+        if (examId !== "all" && String(t.exam_id) !== String(examId)) {
+          return false;
+        }
+        if (q && !title.includes(q) && !examName.includes(q)) {
+          return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="status" style="grid-column:1/-1;">No matching tests found.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map((t) => {
+        const title = pickField(t, ["title", "test_title", "name"], "Mock Test");
+        const examObj = exams.find((e) => String(e.id) === String(t.exam_id));
+        const examName = examObj ? pickField(examObj, ["name", "exam_name", "title"], "") : "";
+        const isPyp = title.toLowerCase().includes("pyp") || title.toLowerCase().includes("previous");
+        const count = pickField(t, ["total_questions", "question_count"], "");
+        const mins = pickField(t, ["duration_minutes", "duration"], "");
+
+        return `
+          <div class="card">
+            <div>
+              <div class="badge-row">
+                <span class="badge ${isPyp ? "pyp" : ""}">${isPyp ? "PYP" : "Mock Test"}</span>
+                ${examName ? `<span class="badge">${examName}</span>` : ""}
+              </div>
+              <div class="card-title">${title}</div>
+              <div class="card-meta">
+                ${count ? `${count} Qs` : "Bilingual (EN / HI)"}${mins ? ` • ${mins} mins` : ""}
+              </div>
+            </div>
+            <button class="btn" onclick="startTest('${t.id}')">${lang === "hi" ? "टेस्ट शुरू करें" : "Start Test"}</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function startTest(testId) {
+      activeTest = tests.find((t) => String(t.id) === String(testId));
+      if (!activeTest) return;
+
+      document.getElementById("homeView").classList.add("hidden");
+      document.getElementById("resultView").classList.add("hidden");
+      document.getElementById("quizView").classList.remove("hidden");
+      document.getElementById("quizTitle").textContent = pickField(activeTest, ["title", "test_title", "name"], "Mock Test");
+      document.getElementById("quizMeta").textContent = "Loading questions...";
+      document.getElementById("questionText").textContent = "";
+      document.getElementById("optionsContainer").innerHTML = "";
+      document.getElementById("explanationBox").classList.add("hidden");
+
+      const { data, error } = await db
+        .from("questions")
+        .select("*")
+        .eq("test_id", testId);
+
+      if (error || !data || data.length === 0) {
+        document.getElementById("quizMeta").textContent = error
+          ? "Error loading questions: " + error.message
+          : "No questions found for this test.";
+        return;
+      }
+
+      activeQuestions = data;
+      userAnswers = {};
+      currentIndex = 0;
+      isReviewMode = false;
+      renderQuestion();
+    }
+
+    function getQuestionText(q) {
+      return lang === "hi"
+        ? pickField(q, ["question_hi", "question_hindi", "question_text_hi", "question_en", "question_text", "question"])
+        : pickField(q, ["question_en", "question_english", "question_text_en", "question_text", "question", "question_hi"]);
+    }
+
+    function getOptions(q) {
+      const hiOpts = q.options_hi || q.options_hindi;
+      const enOpts = q.options_en || q.options_english || q.options;
+      const chosen = lang === "hi" ? (hiOpts || enOpts) : (enOpts || hiOpts);
+      if (Array.isArray(chosen)) return chosen;
+      if (typeof chosen === "string") {
+        try { return JSON.parse(chosen); } catch (_) { return [chosen]; }
+      }
+      return [
+        lang === "hi" ? (q.option_a_hi || q.option_a) : (q.option_a_en || q.option_a),
+        lang === "hi" ? (q.option_b_hi || q.option_b) : (q.option_b_en || q.option_b),
+        lang === "hi" ? (q.option_c_hi || q.option_c) : (q.option_c_en || q.option_c),
+        lang === "hi" ? (q.option_d_hi || q.option_d) : (q.option_d_en || q.option_d)
+      ].filter(Boolean);
+    }
+
+    function getCorrectIndex(q) {
+      const raw = pickField(q, ["correct_option", "correct_index", "correct_answer", "answer"], 0);
+      if (typeof raw === "number") return raw;
+      const s = String(raw).trim().toUpperCase();
+      if (["A", "B", "C", "D"].includes(s)) return s.charCodeAt(0) - 65;
+      const num = parseInt(s, 10);
+      return Number.isNaN(num) ? 0 : num;
+    }
+
+    function getExplanation(q) {
+      return lang === "hi"
+        ? pickField(q, ["explanation_hi", "explanation_hindi", "solution_hi", "explanation_en", "explanation", "solution"], "")
+        : pickField(q, ["explanation_en", "explanation_english", "solution_en", "explanation", "solution", "explanation_hi"], "");
+    }
+
+    function renderQuestion() {
+      if (!activeQuestions.length) return;
+      const q = activeQuestions[currentIndex];
+      const total = activeQuestions.length;
+      const correctIdx = getCorrectIndex(q);
+      const selectedIdx = userAnswers[currentIndex];
+
+      document.getElementById("quizMeta").textContent = isReviewMode
+        ? (lang === "hi" ? "उत्तर समीक्षा मोड" : "Answer Review Mode")
+        : (lang === "hi" ? "द्विभाषी टेस्ट (ऊपर भाषा बदलें)" : "Bilingual Test (switch language above)");
+      document.getElementById("qCounter").textContent = `Q ${currentIndex + 1} / ${total}`;
+      document.getElementById("progressFill").style.width = `${((currentIndex + 1) / total) * 100}%`;
+      document.getElementById("questionText").textContent = `${currentIndex + 1}. ${getQuestionText(q)}`;
+
+      const opts = getOptions(q);
+      const letters = ["A", "B", "C", "D", "E"];
+      document.getElementById("optionsContainer").innerHTML = opts.map((opt, idx) => {
+        let cls = "option-btn";
+        if (isReviewMode) {
+          if (idx === correctIdx) cls += " correct";
+          else if (idx === selectedIdx && selectedIdx !== correctIdx) cls += " wrong";
+        } else if (idx === selectedIdx) {
+          cls += " selected";
+        }
+        return `<button class="${cls}" ${isReviewMode ? "disabled" : ""} onclick="selectOption(${idx})"><strong>${letters[idx] || idx + 1}.</strong> ${opt}</button>`;
+      }).join("");
+
+      const expBox = document.getElementById("explanationBox");
+      const exp = getExplanation(q);
+      if (isReviewMode && exp) {
+        expBox.textContent = exp;
+        expBox.classList.remove("hidden");
+      } else {
+        expBox.classList.add("hidden");
+      }
+
+      document.getElementById("prevBtn").disabled = currentIndex === 0;
+      const isLast = currentIndex === total - 1;
+      document.getElementById("nextBtn").classList.toggle("hidden", isLast);
+      document.getElementById("submitBtn").classList.toggle("hidden", !isLast || isReviewMode);
+    }
+
+    function selectOption(idx) {
+      if (isReviewMode) return;
+      userAnswers[currentIndex] = idx;
+      renderQuestion();
+    }
+
+    function changeQuestion(delta) {
+      const next = currentIndex + delta;
+      if (next >= 0 && next < activeQuestions.length) {
+        currentIndex = next;
+        renderQuestion();
+      }
+    }
+
+    function showResults() {
+      let correct = 0;
+      let wrong = 0;
+      activeQuestions.forEach((q, idx) => {
+        if (userAnswers[idx] === undefined) return;
+        if (userAnswers[idx] === getCorrectIndex(q)) correct++;
+        else wrong++;
+      });
+      const pct = activeQuestions.length ? Math.round((correct / activeQuestions.length) * 100) : 0;
+
+      document.getElementById("scoreCorrect").textContent = correct;
+      document.getElementById("scoreWrong").textContent = wrong;
+      document.getElementById("scorePercent").textContent = `${pct}%`;
+      document.getElementById("resultSub").textContent = pickField(activeTest, ["title", "test_title", "name"], "Mock Test");
+
+      document.getElementById("quizView").classList.add("hidden");
+      document.getElementById("resultView").classList.remove("hidden");
+    }
+
+    function reviewAnswers() {
+      isReviewMode = true;
+      currentIndex = 0;
+      document.getElementById("resultView").classList.add("hidden");
+      document.getElementById("quizView").classList.remove("hidden");
+      renderQuestion();
+    }
+
+    function goHome() {
+      document.getElementById("quizView").classList.add("hidden");
+      document.getElementById("resultView").classList.add("hidden");
+      document.getElementById("homeView").classList.remove("hidden");
+    }
+
+    init();
+  </script>
+</body>
+</html>
