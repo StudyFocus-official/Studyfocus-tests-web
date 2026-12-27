@@ -3,41 +3,47 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Study Focus Tests — Free Bilingual Mock Tests & PYQs</title>
+  <title>Study Focus Tests — Testbook-Style Bilingual Mock Tests & PYQs</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-hover: #273549;
+      --bg: #0b1120;
+      --surface: #151e32;
+      --surface-2: #1e293b;
       --border: #334155;
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #3b82f6;
       --accent-hover: #2563eb;
-      --success: #22c55e;
-      --danger: #ef4444;
-      --warning: #f59e0b;
+      --green: #22c55e;
+      --red: #ef4444;
+      --purple: #a855f7;
+      --amber: #f59e0b;
+      --gray: #475569;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
       min-height: 100vh;
+      line-height: 1.45;
     }
+    .hidden { display: none !important; }
+    button { font-family: inherit; cursor: pointer; }
+
+    /* Header */
     header {
-      background: rgba(15, 23, 42, 0.92);
+      background: rgba(11, 17, 32, 0.95);
       border-bottom: 1px solid var(--border);
-      padding: 14px 20px;
+      padding: 12px 18px;
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 30;
       backdrop-filter: blur(8px);
     }
     .header-inner {
-      max-width: 1080px;
+      max-width: 1200px;
       margin: 0 auto;
       display: flex;
       align-items: center;
@@ -54,10 +60,11 @@
       cursor: pointer;
     }
     .brand-dot {
-      width: 10px;
-      height: 10px;
+      width: 11px;
+      height: 11px;
       border-radius: 50%;
       background: var(--accent);
+      box-shadow: 0 0 10px rgba(59,130,246,0.7);
     }
     .lang-toggle {
       display: inline-flex;
@@ -73,46 +80,59 @@
       padding: 6px 12px;
       font-size: 0.85rem;
       font-weight: 600;
-      cursor: pointer;
     }
-    .lang-btn.active {
+    .lang-btn.active { background: var(--accent); color: #fff; }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px 16px 60px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
       background: var(--accent);
       color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 9px 15px;
+      font-size: 0.9rem;
+      font-weight: 600;
     }
-    main {
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: 24px 16px 60px;
+    .btn:hover { background: var(--accent-hover); }
+    .btn.secondary {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
     }
-    .hero {
-      margin-bottom: 24px;
-    }
-    .hero h1 {
-      font-size: 1.6rem;
-      margin-bottom: 6px;
-    }
-    .hero p {
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
-    .controls {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 20px;
-    }
-    .search-input, .select-input {
+    .btn.secondary:hover { background: var(--surface-2); }
+    .btn.success { background: var(--green); color: #052e16; }
+    .btn.purple { background: var(--purple); color: #fff; }
+    .btn.danger { background: var(--red); color: #fff; }
+    .btn.sm { padding: 6px 11px; font-size: 0.82rem; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Home: Categories & Exams */
+    .hero { margin-bottom: 18px; }
+    .hero h1 { font-size: 1.55rem; margin-bottom: 4px; }
+    .hero p { color: var(--muted); font-size: 0.93rem; }
+    .search-bar {
+      width: 100%;
+      max-width: 480px;
       background: var(--surface);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px 14px;
       font-size: 0.95rem;
+      margin-bottom: 16px;
       outline: none;
     }
-    .search-input { flex: 1; min-width: 220px; }
-    .select-input { min-width: 200px; }
-    .search-input:focus, .select-input:focus { border-color: var(--accent); }
+    .search-bar:focus { border-color: var(--accent); }
     .chips {
       display: flex;
       gap: 8px;
@@ -127,188 +147,268 @@
       border: 1px solid var(--border);
       border-radius: 999px;
       padding: 7px 14px;
-      font-size: 0.85rem;
-      cursor: pointer;
-      transition: 0.15s;
+      font-size: 0.84rem;
+      font-weight: 500;
     }
-    .chip:hover { background: var(--surface-hover); color: var(--text); }
-    .chip.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
+    .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 13px;
     }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
+      border-radius: 13px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 14px;
-      transition: transform 0.12s, border-color 0.12s;
+      gap: 12px;
+      transition: border-color 0.15s, transform 0.12s;
     }
-    .card:hover {
-      border-color: var(--accent);
-      transform: translateY(-2px);
-    }
-    .badge-row {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-bottom: 6px;
-    }
+    .card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .exam-card { cursor: pointer; }
+    .badge-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
     .badge {
       font-size: 0.72rem;
       font-weight: 600;
       padding: 3px 8px;
       border-radius: 6px;
-      background: rgba(59, 130, 246, 0.16);
+      background: rgba(59,130,246,0.16);
       color: #93c5fd;
     }
-    .badge.pyp {
-      background: rgba(245, 158, 11, 0.16);
-      color: #fcd34d;
-    }
-    .card-title {
-      font-size: 1.02rem;
-      font-weight: 600;
-      margin-bottom: 4px;
-    }
-    .card-meta {
-      color: var(--muted);
-      font-size: 0.83rem;
-    }
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      padding: 10px 16px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn:hover { background: var(--accent-hover); }
-    .btn.secondary {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--text);
-    }
-    .btn.secondary:hover { background: var(--surface-hover); }
-    .btn.success { background: var(--success); color: #052e16; }
-    .quiz-box {
+    .badge.pyp { background: rgba(245,158,11,0.16); color: #fcd34d; }
+    .badge.green { background: rgba(34,197,94,0.16); color: #86efac; }
+    .badge.red { background: rgba(239,68,68,0.16); color: #fca5a5; }
+    .badge.purple { background: rgba(168,85,247,0.16); color: #d8b4fe; }
+    .card-title { font-size: 1rem; font-weight: 600; }
+    .card-meta { color: var(--muted); font-size: 0.83rem; }
+
+    /* Exam Hub Tabs */
+    .hub-header {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 22px;
-      max-width: 820px;
-      margin: 0 auto;
-    }
-    .quiz-header {
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 18px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      padding-bottom: 14px;
-      margin-bottom: 18px;
-      border-bottom: 1px solid var(--border);
       flex-wrap: wrap;
     }
-    .progress-bar {
-      width: 100%;
-      height: 6px;
-      background: var(--bg);
-      border-radius: 999px;
-      overflow: hidden;
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
       margin-bottom: 18px;
     }
-    .progress-fill {
-      height: 100%;
-      background: var(--accent);
-      transition: width 0.2s;
+    .tab-btn {
+      white-space: nowrap;
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.86rem;
+      font-weight: 600;
     }
-    .question-text {
-      font-size: 1.08rem;
+    .tab-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    /* Instructions Screen */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      max-width: 820px;
+      margin: 0 auto;
+    }
+    .rules-list { margin: 14px 0 18px 20px; color: #cbd5e1; font-size: 0.93rem; }
+    .rules-list li { margin-bottom: 8px; }
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin: 12px 0;
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      vertical-align: middle;
+      margin-right: 5px;
+    }
+
+    /* Live Exam Hall (TCS iON / Testbook Layout) */
+    .exam-topbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .timer-pill {
+      background: #0f172a;
+      border: 1px solid var(--amber);
+      color: var(--amber);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+    .section-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      margin-bottom: 12px;
+    }
+    .exam-layout {
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 14px;
+    }
+    @media (max-width: 860px) {
+      .exam-layout { grid-template-columns: 1fr; }
+    }
+    .question-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 430px;
+    }
+    .q-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .q-text {
+      font-size: 1.04rem;
       font-weight: 500;
       margin-bottom: 16px;
       white-space: pre-wrap;
     }
-    .options {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-bottom: 18px;
-    }
+    .options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
     .option-btn {
       text-align: left;
       background: var(--bg);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 14px;
-      font-size: 0.95rem;
-      cursor: pointer;
-      transition: 0.12s;
+      border-radius: 9px;
+      padding: 11px 14px;
+      font-size: 0.94rem;
     }
     .option-btn:hover { border-color: var(--accent); }
-    .option-btn.selected {
-      border-color: var(--accent);
-      background: rgba(59, 130, 246, 0.15);
+    .option-btn.selected { border-color: var(--accent); background: rgba(59,130,246,0.18); }
+    .option-btn.correct { border-color: var(--green); background: rgba(34,197,94,0.18); }
+    .option-btn.wrong { border-color: var(--red); background: rgba(239,68,68,0.18); }
+    .q-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
     }
-    .option-btn.correct {
-      border-color: var(--success);
-      background: rgba(34, 197, 94, 0.16);
+
+    /* Palette */
+    .palette-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
     }
-    .option-btn.wrong {
-      border-color: var(--danger);
-      background: rgba(239, 68, 68, 0.16);
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-top: 12px;
     }
+    .pal-btn {
+      position: relative;
+      height: 36px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--gray);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+    .pal-btn.answered { background: var(--green); border-color: var(--green); color: #052e16; }
+    .pal-btn.not-answered { background: var(--red); border-color: var(--red); color: #fff; }
+    .pal-btn.marked { background: var(--purple); border-color: var(--purple); color: #fff; }
+    .pal-btn.answered-marked { background: var(--purple); border-color: var(--purple); color: #fff; }
+    .pal-btn.answered-marked::after {
+      content: "";
+      position: absolute;
+      right: 3px;
+      bottom: 3px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+    .pal-btn.current { outline: 2px solid #fff; outline-offset: 1px; }
+
+    /* Scorecard Table */
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+      margin: 16px 0;
+    }
+    .score-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+    }
+    .score-num { font-size: 1.45rem; font-weight: 700; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      font-size: 0.88rem;
+    }
+    th, td {
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    th { color: var(--muted); font-weight: 600; }
     .explanation {
       background: var(--bg);
       border-left: 3px solid var(--accent);
       padding: 12px 14px;
       border-radius: 8px;
-      margin-bottom: 18px;
       font-size: 0.9rem;
       color: #cbd5e1;
+      margin-top: 10px;
     }
-    .quiz-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .status {
-      text-align: center;
-      padding: 40px 16px;
-      color: var(--muted);
-    }
-    .score-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin: 20px 0;
-    }
-    .score-card {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      text-align: center;
-    }
-    .score-num { font-size: 1.6rem; font-weight: 700; }
-    .hidden { display: none !important; }
+    .status { text-align: center; padding: 36px 16px; color: var(--muted); }
   </style>
 </head>
 <body>
@@ -318,7 +418,7 @@
         <span class="brand-dot"></span>
         <span>Study Focus Tests</span>
       </div>
-      <div class="lang-toggle" role="group" aria-label="Language toggle">
+      <div class="lang-toggle">
         <button class="lang-btn active" id="langEn" onclick="setLang('en')">English</button>
         <button class="lang-btn" id="langHi" onclick="setLang('hi')">हिन्दी</button>
       </div>
@@ -326,284 +426,466 @@
   </header>
 
   <main>
-    <!-- Home / Test Browser -->
+    <!-- 1. Home: 18 Categories & 63 Exams -->
     <section id="homeView">
       <div class="hero">
-        <h1 id="heroTitle">Daily Bilingual Mock Tests & PYQs</h1>
-        <p id="heroSub">Fresh tests updated automatically every morning across India's major competitive exams.</p>
+        <h1 id="heroTitle">India's Competitive Exam Mock Test Hub</h1>
+        <p id="heroSub">Choose your exam to access Full Mocks, Subject Tests, Chapter Tests, PYPs & Advanced Mocks.</p>
       </div>
-
-      <div class="controls">
-        <input type="text" id="searchInput" class="search-input" placeholder="Search tests or exams..." oninput="renderTests()" />
-        <select id="examFilter" class="select-input" onchange="renderTests()">
-          <option value="all">All Exams</option>
-        </select>
-      </div>
-
+      <input type="text" id="examSearch" class="search-bar" placeholder="Search 63 exams (e.g. SSC CGL, IBPS PO, RRB NTPC)..." oninput="renderExamsGrid()" />
       <div class="chips" id="categoryChips"></div>
-      <div id="testsContainer" class="grid"></div>
-      <div id="homeStatus" class="status">Loading tests from Supabase...</div>
+      <div id="examsGrid" class="grid"></div>
+      <div id="homeStatus" class="status">Loading exams from Supabase...</div>
     </section>
 
-    <!-- Quiz View -->
-    <section id="quizView" class="hidden">
-      <div class="quiz-box">
-        <div class="quiz-header">
+    <!-- 2. Exam Hub: 5 Testbook Tabs -->
+    <section id="examHubView" class="hidden">
+      <div class="hub-header">
+        <div>
+          <div class="card-meta" id="hubCategory"></div>
+          <h2 id="hubExamName"></h2>
+        </div>
+        <button class="btn secondary" onclick="goHome()">← All Exams</button>
+      </div>
+      <div class="tabs" id="testTypeTabs"></div>
+      <div id="examTestsGrid" class="grid"></div>
+    </section>
+
+    <!-- 3. Instructions Screen -->
+    <section id="instructionsView" class="hidden">
+      <div class="panel">
+        <div class="badge-row" id="instBadges"></div>
+        <h2 id="instTitle" style="margin-bottom:6px;"></h2>
+        <p class="card-meta" id="instMeta"></p>
+        <ul class="rules-list" id="instRules"></ul>
+        <div class="legend-row">
+          <span><i class="legend-dot" style="background:var(--gray)"></i>Not Visited</span>
+          <span><i class="legend-dot" style="background:var(--red)"></i>Not Answered</span>
+          <span><i class="legend-dot" style="background:var(--green)"></i>Answered</span>
+          <span><i class="legend-dot" style="background:var(--purple)"></i>Marked for Review</span>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:16px;">
+          <label class="card-meta">Default Language:</label>
+          <select id="instLang" class="search-bar" style="max-width:160px; margin:0; padding:7px 10px;">
+            <option value="en">English</option>
+            <option value="hi">हिन्दी</option>
+          </select>
+        </div>
+        <div style="display:flex; gap:10px; margin-top:20px; flex-wrap:wrap;">
+          <button class="btn secondary" onclick="backToHub()">← Back</button>
+          <button class="btn success" onclick="beginLiveExam()">I am ready to begin</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Live Exam Hall -->
+    <section id="examHallView" class="hidden">
+      <div class="exam-topbar">
+        <div>
+          <div id="hallTitle" style="font-weight:700;"></div>
+          <div id="hallMeta" class="card-meta"></div>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center;">
+          <div class="timer-pill" id="timerDisplay">00:00</div>
+          <button class="btn danger sm" onclick="confirmSubmit()">Submit</button>
+        </div>
+      </div>
+      <div class="section-tabs" id="sectionTabs"></div>
+      <div class="exam-layout">
+        <div class="question-panel">
           <div>
-            <div id="quizTitle" style="font-weight:700; font-size:1.05rem;"></div>
-            <div id="quizMeta" class="card-meta"></div>
+            <div class="q-header">
+              <strong id="qNumLabel">Question 1</strong>
+              <span class="badge green" id="qMarksBadge">+2 / -0.5</span>
+            </div>
+            <div class="q-text" id="qText"></div>
+            <div class="options" id="qOptions"></div>
           </div>
-          <button class="btn secondary" onclick="goHome()" id="backBtn">Back to Tests</button>
+          <div class="q-footer">
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn purple sm" onclick="markAndNext()">Mark for Review & Next</button>
+              <button class="btn secondary sm" onclick="clearResponse()">Clear Response</button>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn secondary sm" id="prevQBtn" onclick="goRelative(-1)">Previous</button>
+              <button class="btn sm" id="saveNextBtn" onclick="saveAndNext()">Save & Next</button>
+            </div>
+          </div>
         </div>
 
-        <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
-        <div id="questionArea">
-          <div class="question-text" id="questionText"></div>
-          <div class="options" id="optionsContainer"></div>
-          <div class="explanation hidden" id="explanationBox"></div>
-        </div>
-
-        <div class="quiz-footer">
-          <button class="btn secondary" id="prevBtn" onclick="changeQuestion(-1)">Previous</button>
-          <span id="qCounter" class="card-meta"></span>
-          <div style="display:flex; gap:8px;">
-            <button class="btn" id="nextBtn" onclick="changeQuestion(1)">Next</button>
-            <button class="btn success hidden" id="submitBtn" onclick="showResults()">Submit Test</button>
+        <div class="palette-panel">
+          <div style="font-weight:600; font-size:0.9rem;">Question Palette</div>
+          <div class="card-meta" id="palSectionLabel"></div>
+          <div class="palette-grid" id="paletteGrid"></div>
+          <div class="legend-row" style="margin-top:16px; gap:8px; font-size:0.75rem;">
+            <span><i class="legend-dot" style="background:var(--green);width:10px;height:10px;"></i>Answered</span>
+            <span><i class="legend-dot" style="background:var(--red);width:10px;height:10px;"></i>Skipped</span>
+            <span><i class="legend-dot" style="background:var(--purple);width:10px;height:10px;"></i>Review</span>
+            <span><i class="legend-dot" style="background:var(--gray);width:10px;height:10px;"></i>Not Visited</span>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Result View -->
+    <!-- 5. Scorecard & Analysis -->
     <section id="resultView" class="hidden">
-      <div class="quiz-box">
-        <h2 style="margin-bottom:6px;" id="resultTitle">Test Complete!</h2>
-        <p class="card-meta" id="resultSub"></p>
+      <div class="panel" style="max-width:980px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>
+            <h2 id="resTitle">Test Result & Analysis</h2>
+            <p class="card-meta" id="resSub"></p>
+          </div>
+          <div id="resStatusBadge"></div>
+        </div>
         <div class="score-grid">
-          <div class="score-card">
-            <div class="score-num" style="color:var(--success)" id="scoreCorrect">0</div>
-            <div class="card-meta">Correct</div>
-          </div>
-          <div class="score-card">
-            <div class="score-num" style="color:var(--danger)" id="scoreWrong">0</div>
-            <div class="card-meta">Wrong</div>
-          </div>
-          <div class="score-card">
-            <div class="score-num" style="color:var(--accent)" id="scorePercent">0%</div>
-            <div class="card-meta">Score</div>
-          </div>
+          <div class="score-card"><div class="score-num" style="color:var(--accent)" id="resScore">0</div><div class="card-meta">Total Score</div></div>
+          <div class="score-card"><div class="score-num" style="color:var(--green)" id="resCorrect">0</div><div class="card-meta">Correct</div></div>
+          <div class="score-card"><div class="score-num" style="color:var(--red)" id="resWrong">0</div><div class="card-meta">Wrong</div></div>
+          <div class="score-card"><div class="score-num" style="color:var(--muted)" id="resSkipped">0</div><div class="card-meta">Unattempted</div></div>
+          <div class="score-card"><div class="score-num" style="color:var(--amber)" id="resAccuracy">0%</div><div class="card-meta">Accuracy</div></div>
         </div>
-        <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <button class="btn" onclick="reviewAnswers()">Review Answers</button>
-          <button class="btn secondary" onclick="goHome()">Back to All Tests</button>
+        <h3 style="font-size:1rem; margin-top:16px;">Section-Wise Performance</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr><th>Section</th><th>Correct</th><th>Wrong</th><th>Skipped</th><th>Score</th><th>Accuracy</th><th>Cut-Off Status</th></tr>
+            </thead>
+            <tbody id="sectionBreakdownBody"></tbody>
+          </table>
         </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
+          <button class="btn" onclick="openSolutions()">View Detailed Solutions</button>
+          <button class="btn secondary" onclick="backToHub()">Back to Exam</button>
+          <button class="btn secondary" onclick="goHome()">All Exams</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Detailed Solutions Review -->
+    <section id="solutionsView" class="hidden">
+      <div class="panel" style="max-width:920px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <h2>Detailed Solutions</h2>
+          <button class="btn secondary sm" onclick="backToResults()">← Back to Scorecard</button>
+        </div>
+        <div class="tabs" id="solFilters">
+          <button class="tab-btn active" onclick="filterSolutions('all', this)">All</button>
+          <button class="tab-btn" onclick="filterSolutions('correct', this)">Correct</button>
+          <button class="tab-btn" onclick="filterSolutions('wrong', this)">Incorrect</button>
+          <button class="tab-btn" onclick="filterSolutions('skipped', this)">Unattempted</button>
+        </div>
+        <div id="solutionsList" style="display:flex; flex-direction:column; gap:14px;"></div>
       </div>
     </section>
   </main>
 
   <script>
-    // Supabase connection (public publishable key)
     const SUPABASE_URL = "https://satspcnzbkxayhxamfsu.supabase.co";
     const SUPABASE_KEY = "sb_publishable_fpsvh9G8w8R28H_veWToNQ_3M0BEF11";
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+    const TEST_TYPES = [
+      { key: "full_mock", label: "Full Mock Tests" },
+      { key: "sectional", label: "Subject / Sectional" },
+      { key: "chapter", label: "Chapter Tests" },
+      { key: "pyp", label: "Previous Year Papers (PYP)" },
+      { key: "advanced", label: "Advanced Mocks" }
+    ];
+
     let lang = "en";
     let categories = [];
     let exams = [];
-    let tests = [];
+    let allTests = [];
     let selectedCategory = "all";
+    let selectedExam = null;
+    let selectedTestType = "full_mock";
 
+    // Active test state
     let activeTest = null;
-    let activeQuestions = [];
-    let userAnswers = {};
-    let currentIndex = 0;
-    let isReviewMode = false;
+    let questions = [];
+    let sections = [];
+    let currentSectionIdx = 0;
+    let currentQIdx = 0;
+    let answers = {};      // { qIdx: optionIdx }
+    let states = {};       // { qIdx: 'not-visited'|'not-answered'|'answered'|'marked'|'answered-marked' }
+    let timerInterval = null;
+    let timeLeftSec = 0;
+    let posMark = 2;
+    let negMark = 0.5;
+    let sectionalTiming = false;
+    let sectionalCutoffs = {};
 
-    function pickField(obj, candidates, fallback = "") {
-      for (const key of candidates) {
-        if (obj && obj[key] !== undefined && obj[key] !== null && String(obj[key]).trim() !== "") {
-          return obj[key];
-        }
+    function pick(obj, keys, fb = "") {
+      for (const k of keys) {
+        if (obj && obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== "") return obj[k];
       }
-      return fallback;
+      return fb;
     }
 
-    function setLang(newLang) {
-      lang = newLang;
-      document.getElementById("langEn").classList.toggle("active", lang === "en");
-      document.getElementById("langHi").classList.toggle("active", lang === "hi");
-      document.getElementById("heroTitle").textContent =
-        lang === "hi" ? "दैनिक द्विभाषी मॉक टेस्ट और PYQ" : "Daily Bilingual Mock Tests & PYQs";
-      document.getElementById("heroSub").textContent =
-        lang === "hi"
-          ? "भारत की प्रमुख प्रतियोगी परीक्षाओं के लिए हर सुबह नए टेस्ट ऑटोमैटिकली अपडेट होते हैं।"
-          : "Fresh tests updated automatically every morning across India's major competitive exams.";
-      renderTests();
-      if (!document.getElementById("quizView").classList.contains("hidden")) {
-        renderQuestion();
-      }
+    function showView(id) {
+      ["homeView", "examHubView", "instructionsView", "examHallView", "resultView", "solutionsView"]
+        .forEach(v => document.getElementById(v).classList.toggle("hidden", v !== id));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function setLang(l) {
+      lang = l;
+      document.getElementById("langEn").classList.toggle("active", l === "en");
+      document.getElementById("langHi").classList.toggle("active", l === "hi");
+      if (!document.getElementById("examHallView").classList.contains("hidden")) renderQuestion();
+      if (!document.getElementById("solutionsView").classList.contains("hidden")) renderSolutions("all");
+    }
+
+    function detectTestType(t) {
+      if (t.test_type && TEST_TYPES.some(x => x.key === t.test_type)) return t.test_type;
+      const title = pick(t, ["title", "test_title", "name"], "").toLowerCase();
+      if (title.includes("pyp") || title.includes("previous") || title.includes("shift")) return "pyp";
+      if (title.includes("chapter")) return "chapter";
+      if (title.includes("sectional") || title.includes("subject")) return "sectional";
+      if (title.includes("advanced") || title.includes("live")) return "advanced";
+      return "full_mock";
     }
 
     async function init() {
       const status = document.getElementById("homeStatus");
       try {
-        const [catRes, examRes, testRes] = await Promise.all([
+        const [cRes, eRes, tRes] = await Promise.all([
           db.from("exam_categories").select("*"),
           db.from("exams").select("*"),
           db.from("test_series").select("*").order("created_at", { ascending: false })
         ]);
-
-        if (testRes.error) {
-          throw testRes.error;
-        }
-
-        categories = catRes.data || [];
-        exams = examRes.data || [];
-        tests = testRes.data || [];
-
+        if (eRes.error) throw eRes.error;
+        categories = cRes.data || [];
+        exams = eRes.data || [];
+        allTests = tRes.data || [];
         renderCategoryChips();
-        renderExamDropdown();
-        renderTests();
-
-        if (tests.length === 0) {
-          status.textContent = "No tests found yet. Make sure Row Level Security (RLS) allows public SELECT on test_series.";
-        } else {
-          status.classList.add("hidden");
-        }
+        renderExamsGrid();
+        status.classList.add("hidden");
       } catch (err) {
-        console.error(err);
-        status.textContent = "Could not load tests: " + (err.message || "Check Supabase RLS policies for public SELECT access.");
+        status.textContent = "Failed to load data: " + (err.message || err);
       }
     }
 
     function renderCategoryChips() {
       const box = document.getElementById("categoryChips");
-      const allChip = `<button class="chip ${selectedCategory === "all" ? "active" : ""}" onclick="selectCategory('all')">All Categories</button>`;
-      const chips = categories.map((cat) => {
-        const name = pickField(cat, ["name", "category_name", "title"], "Category");
-        const active = String(selectedCategory) === String(cat.id) ? "active" : "";
-        return `<button class="chip ${active}" onclick="selectCategory('${cat.id}')">${name}</button>`;
-      });
-      box.innerHTML = allChip + chips.join("");
+      let html = `<button class="chip ${selectedCategory === 'all' ? 'active' : ''}" onclick="selectCategory('all')">All Categories (${exams.length})</button>`;
+      html += categories.map(c => {
+        const name = pick(c, ["name", "category_name", "title"], "Category");
+        const count = exams.filter(e => String(e.category_id) === String(c.id)).length;
+        return `<button class="chip ${String(selectedCategory) === String(c.id) ? 'active' : ''}" onclick="selectCategory('${c.id}')">${name} (${count})</button>`;
+      }).join("");
+      box.innerHTML = html;
     }
 
     function selectCategory(catId) {
       selectedCategory = catId;
       renderCategoryChips();
-      renderExamDropdown();
-      renderTests();
+      renderExamsGrid();
     }
 
-    function renderExamDropdown() {
-      const select = document.getElementById("examFilter");
-      const filteredExams = selectedCategory === "all"
-        ? exams
-        : exams.filter((e) => String(e.category_id) === String(selectedCategory));
-      select.innerHTML = `<option value="all">All Exams</option>` + filteredExams.map((e) => {
-        const name = pickField(e, ["name", "exam_name", "title"], "Exam");
-        return `<option value="${e.id}">${name}</option>`;
-      }).join("");
-    }
-
-    function renderTests() {
-      const container = document.getElementById("testsContainer");
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      const examId = document.getElementById("examFilter").value;
-
-      const filtered = tests.filter((t) => {
-        const title = pickField(t, ["title", "test_title", "name"], "").toLowerCase();
-        const examObj = exams.find((e) => String(e.id) === String(t.exam_id));
-        const examName = examObj ? pickField(examObj, ["name", "exam_name", "title"], "").toLowerCase() : "";
-
-        if (selectedCategory !== "all" && examObj && String(examObj.category_id) !== String(selectedCategory)) {
-          return false;
-        }
-        if (examId !== "all" && String(t.exam_id) !== String(examId)) {
-          return false;
-        }
-        if (q && !title.includes(q) && !examName.includes(q)) {
-          return false;
-        }
+    function renderExamsGrid() {
+      const q = document.getElementById("examSearch").value.trim().toLowerCase();
+      const filtered = exams.filter(e => {
+        if (selectedCategory !== "all" && String(e.category_id) !== String(selectedCategory)) return false;
+        const name = pick(e, ["name", "exam_name", "title"], "").toLowerCase();
+        if (q && !name.includes(q)) return false;
         return true;
       });
-
-      if (filtered.length === 0) {
-        container.innerHTML = `<div class="status" style="grid-column:1/-1;">No matching tests found.</div>`;
+      const grid = document.getElementById("examsGrid");
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="status" style="grid-column:1/-1;">No exams match your filter.</div>`;
         return;
       }
-
-      container.innerHTML = filtered.map((t) => {
-        const title = pickField(t, ["title", "test_title", "name"], "Mock Test");
-        const examObj = exams.find((e) => String(e.id) === String(t.exam_id));
-        const examName = examObj ? pickField(examObj, ["name", "exam_name", "title"], "") : "";
-        const isPyp = title.toLowerCase().includes("pyp") || title.toLowerCase().includes("previous");
-        const count = pickField(t, ["total_questions", "question_count"], "");
-        const mins = pickField(t, ["duration_minutes", "duration"], "");
-
+      grid.innerHTML = filtered.map(e => {
+        const name = pick(e, ["name", "exam_name", "title"], "Exam");
+        const cat = categories.find(c => String(c.id) === String(e.category_id));
+        const catName = cat ? pick(cat, ["name", "category_name", "title"], "") : "";
+        const testCount = allTests.filter(t => String(t.exam_id) === String(e.id)).length;
         return `
-          <div class="card">
+          <div class="card exam-card" onclick="openExamHub('${e.id}')">
             <div>
               <div class="badge-row">
-                <span class="badge ${isPyp ? "pyp" : ""}">${isPyp ? "PYP" : "Mock Test"}</span>
-                ${examName ? `<span class="badge">${examName}</span>` : ""}
+                ${catName ? `<span class="badge">${catName}</span>` : ""}
+                <span class="badge ${testCount ? 'green' : ''}">${testCount} Tests</span>
               </div>
-              <div class="card-title">${title}</div>
-              <div class="card-meta">
-                ${count ? `${count} Qs` : "Bilingual (EN / HI)"}${mins ? ` • ${mins} mins` : ""}
-              </div>
+              <div class="card-title">${name}</div>
+              <div class="card-meta">Full Mocks • Sectional • Chapter • PYP • Advanced</div>
             </div>
-            <button class="btn" onclick="startTest('${t.id}')">${lang === "hi" ? "टेस्ट शुरू करें" : "Start Test"}</button>
+            <button class="btn sm">Explore Tests →</button>
           </div>
         `;
       }).join("");
     }
 
-    async function startTest(testId) {
-      activeTest = tests.find((t) => String(t.id) === String(testId));
-      if (!activeTest) return;
+    function openExamHub(examId) {
+      selectedExam = exams.find(e => String(e.id) === String(examId));
+      if (!selectedExam) return;
+      const cat = categories.find(c => String(c.id) === String(selectedExam.category_id));
+      document.getElementById("hubCategory").textContent = cat ? pick(cat, ["name", "category_name"], "") : "Exam";
+      document.getElementById("hubExamName").textContent = pick(selectedExam, ["name", "exam_name", "title"], "Exam");
+      renderExamHubTabs();
+      renderExamTests();
+      showView("examHubView");
+    }
 
-      document.getElementById("homeView").classList.add("hidden");
-      document.getElementById("resultView").classList.add("hidden");
-      document.getElementById("quizView").classList.remove("hidden");
-      document.getElementById("quizTitle").textContent = pickField(activeTest, ["title", "test_title", "name"], "Mock Test");
-      document.getElementById("quizMeta").textContent = "Loading questions...";
-      document.getElementById("questionText").textContent = "";
-      document.getElementById("optionsContainer").innerHTML = "";
-      document.getElementById("explanationBox").classList.add("hidden");
+    function renderExamHubTabs() {
+      const examTests = allTests.filter(t => String(t.exam_id) === String(selectedExam.id));
+      document.getElementById("testTypeTabs").innerHTML = TEST_TYPES.map(tt => {
+        const count = examTests.filter(t => detectTestType(t) === tt.key).length;
+        return `<button class="tab-btn ${selectedTestType === tt.key ? 'active' : ''}" onclick="switchTestType('${tt.key}')">${tt.label} (${count})</button>`;
+      }).join("");
+    }
 
-      const { data, error } = await db
-        .from("questions")
-        .select("*")
-        .eq("test_id", testId);
+    function switchTestType(key) {
+      selectedTestType = key;
+      renderExamHubTabs();
+      renderExamTests();
+    }
 
-      if (error || !data || data.length === 0) {
-        document.getElementById("quizMeta").textContent = error
-          ? "Error loading questions: " + error.message
-          : "No questions found for this test.";
+    function renderExamTests() {
+      const grid = document.getElementById("examTestsGrid");
+      const list = allTests.filter(t => String(t.exam_id) === String(selectedExam.id) && detectTestType(t) === selectedTestType);
+      if (!list.length) {
+        grid.innerHTML = `<div class="status" style="grid-column:1/-1;">No <strong>${TEST_TYPES.find(x => x.key === selectedTestType).label}</strong> uploaded for this exam yet. Your bot will populate these automatically.</div>`;
         return;
       }
+      grid.innerHTML = list.map(t => {
+        const title = pick(t, ["title", "test_title", "name"], "Mock Test");
+        const dur = t.duration_minutes || 60;
+        const neg = t.negative_mark !== null && t.negative_mark !== undefined ? t.negative_mark : 0.5;
+        const qCount = pick(t, ["total_questions", "question_count"], "");
+        const secTag = t.sectional_timing ? `<span class="badge purple">Sectional Timer</span>` : "";
+        return `
+          <div class="card">
+            <div>
+              <div class="badge-row">
+                <span class="badge ${selectedTestType === 'pyp' ? 'pyp' : ''}">${selectedTestType.replace("_", " ").toUpperCase()}</span>
+                ${secTag}
+                ${t.subject ? `<span class="badge">${t.subject}</span>` : ""}
+              </div>
+              <div class="card-title">${title}</div>
+              <div class="card-meta">${qCount ? `${qCount} Qs • ` : ""}${dur} mins • -${neg} neg. mark</div>
+            </div>
+            <button class="btn" onclick="openInstructions('${t.id}')">Start Test</button>
+          </div>
+        `;
+      }).join("");
+    }
 
-      activeQuestions = data;
-      userAnswers = {};
-      currentIndex = 0;
-      isReviewMode = false;
+    function openInstructions(testId) {
+      activeTest = allTests.find(t => String(t.id) === String(testId));
+      if (!activeTest) return;
+      const title = pick(activeTest, ["title", "test_title", "name"], "Mock Test");
+      const dur = activeTest.duration_minutes || 60;
+      posMark = Number(activeTest.positive_mark || 2);
+      negMark = Number(activeTest.negative_mark !== undefined && activeTest.negative_mark !== null ? activeTest.negative_mark : 0.5);
+      sectionalTiming = Boolean(activeTest.sectional_timing);
+      sectionalCutoffs = activeTest.sectional_cutoff_json || {};
+
+      document.getElementById("instBadges").innerHTML = `
+        <span class="badge">${detectTestType(activeTest).replace("_", " ").toUpperCase()}</span>
+        ${sectionalTiming ? `<span class="badge purple">Strict Sectional Timing</span>` : `<span class="badge green">Free Section Switching</span>`}
+      `;
+      document.getElementById("instTitle").textContent = title;
+      document.getElementById("instMeta").textContent = `Duration: ${dur} minutes • Marking: +${posMark} for correct, -${negMark} for wrong`;
+      document.getElementById("instRules").innerHTML = `
+        <li>Each question carries <strong>+${posMark} marks</strong> for a correct answer and <strong>-${negMark} marks</strong> for an incorrect answer.</li>
+        <li>${sectionalTiming ? "This exam has <strong>strict sectional timing</strong>. Sections will auto-lock when their timer reaches 00:00." : "You can switch freely between sections at any time before submitting."}</li>
+        <li>Use <strong>Mark for Review & Next</strong> to flag a question; <em>Answered & Marked</em> questions are evaluated in your final score.</li>
+        <li>You can switch between <strong>English</strong> and <strong>हिन्दी</strong> at any moment during the exam.</li>
+      `;
+      document.getElementById("instLang").value = lang;
+      showView("instructionsView");
+    }
+
+    async function beginLiveExam() {
+      setLang(document.getElementById("instLang").value);
+      const { data, error } = await db.from("questions").select("*").eq("test_id", activeTest.id);
+      if (error || !data || !data.length) {
+        alert(error ? "Error loading questions: " + error.message : "No questions found in this test yet.");
+        return;
+      }
+      questions = data;
+      answers = {};
+      states = {};
+      questions.forEach((_, i) => states[i] = "not-visited");
+
+      // Group into sections
+      const map = new Map();
+      questions.forEach((q, idx) => {
+        const sName = pick(q, ["section", "subject", "category"], "General");
+        if (!map.has(sName)) map.set(sName, []);
+        map.get(sName).push(idx);
+      });
+      sections = Array.from(map.entries()).map(([name, qIndices]) => ({ name, qIndices }));
+      currentSectionIdx = 0;
+      currentQIdx = sections[0].qIndices[0];
+      states[currentQIdx] = "not-answered";
+
+      document.getElementById("hallTitle").textContent = pick(activeTest, ["title", "test_title", "name"], "Mock Test");
+      document.getElementById("hallMeta").textContent = `${questions.length} Questions • +${posMark} / -${negMark}`;
+
+      // Timer
+      clearInterval(timerInterval);
+      const totalMins = activeTest.duration_minutes || 60;
+      timeLeftSec = sectionalTiming ? Math.round((totalMins / sections.length) * 60) : totalMins * 60;
+      updateTimerDisplay();
+      timerInterval = setInterval(() => {
+        timeLeftSec--;
+        updateTimerDisplay();
+        if (timeLeftSec <= 0) {
+          if (sectionalTiming && currentSectionIdx < sections.length - 1) {
+            currentSectionIdx++;
+            currentQIdx = sections[currentSectionIdx].qIndices[0];
+            if (states[currentQIdx] === "not-visited") states[currentQIdx] = "not-answered";
+            timeLeftSec = Math.round((totalMins / sections.length) * 60);
+            renderSectionTabs();
+            renderQuestion();
+          } else {
+            finishExam();
+          }
+        }
+      }, 1000);
+
+      renderSectionTabs();
+      renderQuestion();
+      showView("examHallView");
+    }
+
+    function updateTimerDisplay() {
+      const m = String(Math.floor(Math.max(0, timeLeftSec) / 60)).padStart(2, "0");
+      const s = String(Math.max(0, timeLeftSec) % 60).padStart(2, "0");
+      document.getElementById("timerDisplay").textContent = `${m}:${s}`;
+    }
+
+    function renderSectionTabs() {
+      document.getElementById("sectionTabs").innerHTML = sections.map((s, idx) => {
+        const locked = sectionalTiming && idx !== currentSectionIdx;
+        return `<button class="tab-btn ${idx === currentSectionIdx ? 'active' : ''}" ${locked ? 'disabled' : ''} onclick="switchSection(${idx})">${s.name} (${s.qIndices.length})</button>`;
+      }).join("");
+    }
+
+    function switchSection(idx) {
+      if (sectionalTiming && idx !== currentSectionIdx) return;
+      currentSectionIdx = idx;
+      currentQIdx = sections[idx].qIndices[0];
+      if (states[currentQIdx] === "not-visited") states[currentQIdx] = "not-answered";
+      renderSectionTabs();
       renderQuestion();
     }
 
-    function getQuestionText(q) {
+    function getQText(q) {
       return lang === "hi"
-        ? pickField(q, ["question_hi", "question_hindi", "question_text_hi", "question_en", "question_text", "question"])
-        : pickField(q, ["question_en", "question_english", "question_text_en", "question_text", "question", "question_hi"]);
+        ? pick(q, ["question_hi", "question_hindi", "question_text_hi", "question_en", "question_text", "question"])
+        : pick(q, ["question_en", "question_english", "question_text_en", "question_text", "question", "question_hi"]);
     }
 
     function getOptions(q) {
-      const hiOpts = q.options_hi || q.options_hindi;
-      const enOpts = q.options_en || q.options_english || q.options;
-      const chosen = lang === "hi" ? (hiOpts || enOpts) : (enOpts || hiOpts);
-      if (Array.isArray(chosen)) return chosen;
-      if (typeof chosen === "string") {
-        try { return JSON.parse(chosen); } catch (_) { return [chosen]; }
-      }
+      const hi = q.options_hi || q.options_hindi;
+      const en = q.options_en || q.options_english || q.options;
+      const c = lang === "hi" ? (hi || en) : (en || hi);
+      if (Array.isArray(c)) return c;
+      if (typeof c === "string") { try { return JSON.parse(c); } catch (_) { return [c]; } }
       return [
         lang === "hi" ? (q.option_a_hi || q.option_a) : (q.option_a_en || q.option_a),
         lang === "hi" ? (q.option_b_hi || q.option_b) : (q.option_b_en || q.option_b),
@@ -612,109 +894,186 @@
       ].filter(Boolean);
     }
 
-    function getCorrectIndex(q) {
-      const raw = pickField(q, ["correct_option", "correct_index", "correct_answer", "answer"], 0);
+    function getCorrectIdx(q) {
+      const raw = pick(q, ["correct_option", "correct_index", "correct_answer", "answer"], 0);
       if (typeof raw === "number") return raw;
       const s = String(raw).trim().toUpperCase();
-      if (["A", "B", "C", "D"].includes(s)) return s.charCodeAt(0) - 65;
-      const num = parseInt(s, 10);
-      return Number.isNaN(num) ? 0 : num;
+      if (["A","B","C","D","E"].includes(s)) return s.charCodeAt(0) - 65;
+      const n = parseInt(s, 10);
+      return Number.isNaN(n) ? 0 : n;
     }
 
     function getExplanation(q) {
       return lang === "hi"
-        ? pickField(q, ["explanation_hi", "explanation_hindi", "solution_hi", "explanation_en", "explanation", "solution"], "")
-        : pickField(q, ["explanation_en", "explanation_english", "solution_en", "explanation", "solution", "explanation_hi"], "");
+        ? pick(q, ["explanation_hi", "explanation_hindi", "solution_hi", "explanation_en", "explanation", "solution"], "")
+        : pick(q, ["explanation_en", "explanation_english", "solution_en", "explanation", "solution", "explanation_hi"], "");
     }
 
     function renderQuestion() {
-      if (!activeQuestions.length) return;
-      const q = activeQuestions[currentIndex];
-      const total = activeQuestions.length;
-      const correctIdx = getCorrectIndex(q);
-      const selectedIdx = userAnswers[currentIndex];
-
-      document.getElementById("quizMeta").textContent = isReviewMode
-        ? (lang === "hi" ? "उत्तर समीक्षा मोड" : "Answer Review Mode")
-        : (lang === "hi" ? "द्विभाषी टेस्ट (ऊपर भाषा बदलें)" : "Bilingual Test (switch language above)");
-      document.getElementById("qCounter").textContent = `Q ${currentIndex + 1} / ${total}`;
-      document.getElementById("progressFill").style.width = `${((currentIndex + 1) / total) * 100}%`;
-      document.getElementById("questionText").textContent = `${currentIndex + 1}. ${getQuestionText(q)}`;
-
+      const q = questions[currentQIdx];
+      const sec = sections[currentSectionIdx];
+      const posInSec = sec.qIndices.indexOf(currentQIdx) + 1;
+      document.getElementById("qNumLabel").textContent = `Question ${posInSec} (${sec.name})`;
+      document.getElementById("qMarksBadge").textContent = `+${posMark} / -${negMark}`;
+      document.getElementById("qText").textContent = getQText(q);
       const opts = getOptions(q);
       const letters = ["A", "B", "C", "D", "E"];
-      document.getElementById("optionsContainer").innerHTML = opts.map((opt, idx) => {
-        let cls = "option-btn";
-        if (isReviewMode) {
-          if (idx === correctIdx) cls += " correct";
-          else if (idx === selectedIdx && selectedIdx !== correctIdx) cls += " wrong";
-        } else if (idx === selectedIdx) {
-          cls += " selected";
+      document.getElementById("qOptions").innerHTML = opts.map((o, i) => `
+        <button class="option-btn ${answers[currentQIdx] === i ? 'selected' : ''}" onclick="selectOpt(${i})">
+          <strong>${letters[i] || i+1}.</strong> ${o}
+        </button>
+      `).join("");
+
+      document.getElementById("palSectionLabel").textContent = sec.name;
+      document.getElementById("paletteGrid").innerHTML = sec.qIndices.map((gi, idx) => `
+        <button class="pal-btn ${states[gi]} ${gi === currentQIdx ? 'current' : ''}" onclick="jumpToQ(${gi})">${idx + 1}</button>
+      `).join("");
+    }
+
+    function selectOpt(i) {
+      answers[currentQIdx] = i;
+      states[currentQIdx] = states[currentQIdx].includes("marked") ? "answered-marked" : "answered";
+      renderQuestion();
+    }
+
+    function clearResponse() {
+      delete answers[currentQIdx];
+      states[currentQIdx] = "not-answered";
+      renderQuestion();
+    }
+
+    function markAndNext() {
+      states[currentQIdx] = answers[currentQIdx] !== undefined ? "answered-marked" : "marked";
+      goRelative(1);
+    }
+
+    function saveAndNext() {
+      if (answers[currentQIdx] !== undefined) states[currentQIdx] = "answered";
+      else if (states[currentQIdx] === "not-visited") states[currentQIdx] = "not-answered";
+      goRelative(1);
+    }
+
+    function jumpToQ(gi) {
+      currentQIdx = gi;
+      if (states[gi] === "not-visited") states[gi] = "not-answered";
+      renderQuestion();
+    }
+
+    function goRelative(delta) {
+      const sec = sections[currentSectionIdx];
+      const idx = sec.qIndices.indexOf(currentQIdx) + delta;
+      if (idx >= 0 && idx < sec.qIndices.length) {
+        jumpToQ(sec.qIndices[idx]);
+      } else if (delta > 0 && currentSectionIdx < sections.length - 1 && !sectionalTiming) {
+        switchSection(currentSectionIdx + 1);
+      }
+    }
+
+    function confirmSubmit() {
+      if (confirm("Are you sure you want to submit the test?")) finishExam();
+    }
+
+    function finishExam() {
+      clearInterval(timerInterval);
+      let totalCorrect = 0, totalWrong = 0, totalSkipped = 0;
+      let anyCutoffFailed = false;
+      const hasCutoffs = sectionalCutoffs && Object.keys(sectionalCutoffs).length > 0;
+
+      const rows = sections.map(s => {
+        let c = 0, w = 0, sk = 0;
+        s.qIndices.forEach(gi => {
+          if (answers[gi] === undefined) sk++;
+          else if (answers[gi] === getCorrectIdx(questions[gi])) c++;
+          else w++;
+        });
+        totalCorrect += c; totalWrong += w; totalSkipped += sk;
+        const score = Number((c * posMark - w * negMark).toFixed(2));
+        const acc = (c + w) ? Math.round((c / (c + w)) * 100) : 0;
+        const cutoff = sectionalCutoffs[s.name.toLowerCase()];
+        let cutoffHtml = `<span class="card-meta">—</span>`;
+        if (cutoff !== undefined) {
+          const pass = score >= Number(cutoff);
+          if (!pass) anyCutoffFailed = true;
+          cutoffHtml = pass
+            ? `<span class="badge green">Pass (≥${cutoff})</span>`
+            : `<span class="badge red">Fail (<${cutoff})</span>`;
         }
-        return `<button class="${cls}" ${isReviewMode ? "disabled" : ""} onclick="selectOption(${idx})"><strong>${letters[idx] || idx + 1}.</strong> ${opt}</button>`;
+        return `<tr><td>${s.name}</td><td>${c}</td><td>${w}</td><td>${sk}</td><td><strong>${score}</strong></td><td>${acc}%</td><td>${cutoffHtml}</td></tr>`;
       }).join("");
 
-      const expBox = document.getElementById("explanationBox");
-      const exp = getExplanation(q);
-      if (isReviewMode && exp) {
-        expBox.textContent = exp;
-        expBox.classList.remove("hidden");
-      } else {
-        expBox.classList.add("hidden");
-      }
+      const totalScore = Number((totalCorrect * posMark - totalWrong * negMark).toFixed(2));
+      const totalAcc = (totalCorrect + totalWrong) ? Math.round((totalCorrect / (totalCorrect + totalWrong)) * 100) : 0;
 
-      document.getElementById("prevBtn").disabled = currentIndex === 0;
-      const isLast = currentIndex === total - 1;
-      document.getElementById("nextBtn").classList.toggle("hidden", isLast);
-      document.getElementById("submitBtn").classList.toggle("hidden", !isLast || isReviewMode);
+      document.getElementById("resSub").textContent = pick(activeTest, ["title", "test_title", "name"], "Mock Test");
+      document.getElementById("resScore").textContent = totalScore;
+      document.getElementById("resCorrect").textContent = totalCorrect;
+      document.getElementById("resWrong").textContent = totalWrong;
+      document.getElementById("resSkipped").textContent = totalSkipped;
+      document.getElementById("resAccuracy").textContent = `${totalAcc}%`;
+      document.getElementById("sectionBreakdownBody").innerHTML = rows;
+      document.getElementById("resStatusBadge").innerHTML = hasCutoffs
+        ? (anyCutoffFailed ? `<span class="badge red">Not Qualified (Sectional Cut-Off)</span>` : `<span class="badge green">Qualified All Sections</span>`)
+        : `<span class="badge green">Completed</span>`;
+
+      showView("resultView");
     }
 
-    function selectOption(idx) {
-      if (isReviewMode) return;
-      userAnswers[currentIndex] = idx;
-      renderQuestion();
+    function openSolutions() {
+      renderSolutions("all");
+      showView("solutionsView");
     }
 
-    function changeQuestion(delta) {
-      const next = currentIndex + delta;
-      if (next >= 0 && next < activeQuestions.length) {
-        currentIndex = next;
-        renderQuestion();
-      }
+    function filterSolutions(type, btn) {
+      document.querySelectorAll("#solFilters .tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderSolutions(type);
     }
 
-    function showResults() {
-      let correct = 0;
-      let wrong = 0;
-      activeQuestions.forEach((q, idx) => {
-        if (userAnswers[idx] === undefined) return;
-        if (userAnswers[idx] === getCorrectIndex(q)) correct++;
-        else wrong++;
-      });
-      const pct = activeQuestions.length ? Math.round((correct / activeQuestions.length) * 100) : 0;
+    function renderSolutions(filter) {
+      const letters = ["A", "B", "C", "D", "E"];
+      const list = questions.map((q, idx) => {
+        const userAns = answers[idx];
+        const rightAns = getCorrectIdx(q);
+        const status = userAns === undefined ? "skipped" : (userAns === rightAns ? "correct" : "wrong");
+        return { q, idx, userAns, rightAns, status };
+      }).filter(item => filter === "all" || item.status === filter);
 
-      document.getElementById("scoreCorrect").textContent = correct;
-      document.getElementById("scoreWrong").textContent = wrong;
-      document.getElementById("scorePercent").textContent = `${pct}%`;
-      document.getElementById("resultSub").textContent = pickField(activeTest, ["title", "test_title", "name"], "Mock Test");
-
-      document.getElementById("quizView").classList.add("hidden");
-      document.getElementById("resultView").classList.remove("hidden");
-    }
-
-    function reviewAnswers() {
-      isReviewMode = true;
-      currentIndex = 0;
-      document.getElementById("resultView").classList.add("hidden");
-      document.getElementById("quizView").classList.remove("hidden");
-      renderQuestion();
+      document.getElementById("solutionsList").innerHTML = list.length ? list.map(it => {
+        const opts = getOptions(it.q);
+        const exp = getExplanation(it.q);
+        const badge = it.status === "correct"
+          ? `<span class="badge green">Correct</span>`
+          : it.status === "wrong"
+          ? `<span class="badge red">Incorrect</span>`
+          : `<span class="badge">Unattempted</span>`;
+        return `
+          <div class="card">
+            <div class="badge-row"><strong>Q${it.idx + 1}.</strong> ${badge}</div>
+            <div class="q-text" style="margin-bottom:10px;">${getQText(it.q)}</div>
+            <div class="options" style="margin-bottom:6px;">
+              ${opts.map((o, oi) => {
+                let cls = "option-btn";
+                if (oi === it.rightAns) cls += " correct";
+                else if (oi === it.userAns && it.userAns !== it.rightAns) cls += " wrong";
+                return `<div class="${cls}"><strong>${letters[oi] || oi+1}.</strong> ${o}</div>`;
+              }).join("")}
+            </div>
+            ${exp ? `<div class="explanation"><strong>Solution:</strong> ${exp}</div>` : ""}
+          </div>
+        `;
+      }).join("") : `<div class="status">No questions in this filter.</div>`;
     }
 
     function goHome() {
-      document.getElementById("quizView").classList.add("hidden");
-      document.getElementById("resultView").classList.add("hidden");
-      document.getElementById("homeView").classList.remove("hidden");
+      clearInterval(timerInterval);
+      showView("homeView");
     }
+    function backToHub() {
+      clearInterval(timerInterval);
+      if (selectedExam) showView("examHubView");
+      else showView("homeView");
+    }
+    function backToResults() { showView("resultView"); }
 
     init();
   </script>
