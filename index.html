@@ -26,10 +26,23 @@
       align-items: center; position: sticky; top: 0; z-index: 10; gap: 12px; flex-wrap: wrap;
     }
     header h1 { font-size: 18px; color: var(--primary); cursor: pointer; }
+    .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .name-input {
       padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px;
-      font-size: 13px; width: 170px;
+      font-size: 13px; width: 150px;
     }
+    .auth-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .user-chip {
+      font-size: 12.5px; color: var(--text); background: #f3f4f6;
+      padding: 5px 10px; border-radius: 99px; border: 1px solid var(--border);
+      display: inline-flex; align-items: center; gap: 6px; max-width: 240px;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .pro-chip {
+      background: #fef3c7; color: #92400e; font-size: 11px; font-weight: 800;
+      padding: 2px 7px; border-radius: 99px; border: 1px solid #fcd34d;
+    }
+
     .container { max-width: 1140px; margin: 22px auto; padding: 0 16px; }
     .tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
     .tab-btn {
@@ -58,6 +71,8 @@
     .pill { background: #f3f4f6; color: #374151; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 99px; }
     .pill-done { background: #dcfce7; color: #166534; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 99px; }
     .pill-empty { background: #f9fafb; color: #9ca3af; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 99px; }
+    .pill-free { background: #dcfce7; color: #166534; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 99px; border: 1px solid #86efac; }
+    .pill-pro { background: #fef3c7; color: #92400e; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 99px; border: 1px solid #fcd34d; }
 
     /* Subject Drill-Down View */
     .drill-header {
@@ -90,6 +105,8 @@
     .btn-sm { padding: 6px 12px; font-size: 12.5px; }
     .btn-reattempt { background: #0f766e; }
     .btn-reattempt:hover { background: #115e59; }
+    .btn-pro { background: #b45309; }
+    .btn-pro:hover { background: #92400e; }
     .btn-outline {
       background: #fff; color: var(--text); border: 1px solid var(--border);
       padding: 9px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px;
@@ -97,6 +114,34 @@
     .btn-purple { background: var(--purple); color: #fff; border: none; padding: 9px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px; }
     .btn-green { background: var(--green); color: #fff; border: none; padding: 9px 16px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 14px; }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 1000; padding: 16px;
+    }
+    .modal-card {
+      background: var(--card); border-radius: 12px; width: 100%; max-width: 420px;
+      padding: 22px; box-shadow: 0 18px 40px rgba(0,0,0,0.2);
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .modal-header h3 { font-size: 17px; }
+    .modal-close {
+      background: transparent; border: none; font-size: 20px; cursor: pointer;
+      color: var(--muted); padding: 2px 6px; line-height: 1;
+    }
+    .form-input {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 8px; font-size: 14px;
+    }
+    .modal-note {
+      background: #eff6ff; border-left: 3px solid var(--primary);
+      padding: 10px 12px; font-size: 13px; line-height: 1.45; border-radius: 4px;
+    }
+    .modal-err { color: var(--red); font-size: 12.5px; min-height: 16px; }
+    .rzp-box { display: flex; justify-content: center; padding: 6px 0; min-height: 44px; }
 
     /* Test Player Layout */
     .test-topbar {
@@ -185,9 +230,14 @@
 
 <header>
   <h1 onclick="showHome()">Study Focus Tests</h1>
-  <div style="display:flex; align-items:center; gap:10px;">
-    <span class="meta">Name (for Rank):</span>
-    <input type="text" id="student-name" class="name-input" placeholder="Aspirant" maxlength="30" />
+  <div class="header-right">
+    <div style="display:flex; align-items:center; gap:6px;">
+      <span class="meta">Name (Rank):</span>
+      <input type="text" id="student-name" class="name-input" placeholder="Aspirant" maxlength="30" />
+    </div>
+    <div class="auth-bar" id="auth-bar">
+      <button class="btn btn-sm" type="button" onclick="openAuthModal()">Sign In</button>
+    </div>
   </div>
 </header>
 
@@ -318,10 +368,249 @@
   </section>
 </div>
 
+<!-- AUTH MODAL -->
+<div id="auth-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeAuthModal()">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 id="auth-modal-title">Sign In to Study Focus Tests</h3>
+      <button class="modal-close" type="button" onclick="closeAuthModal()">×</button>
+    </div>
+    <div class="meta">Sign in to sync your Pro subscription across devices.</div>
+    <button class="btn-outline" type="button" style="width:100%;" onclick="signInWithGoogle()">Continue with Google</button>
+    <div style="text-align:center; font-size:12px; color:var(--muted);">— or with Email —</div>
+    <input type="email" id="auth-email" class="form-input" placeholder="Gmail / Email address" />
+    <input type="password" id="auth-password" class="form-input" placeholder="Password (min 6 chars)" />
+    <div id="auth-error" class="modal-err"></div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn" type="button" style="flex:1;" onclick="signInWithEmail()">Sign In</button>
+      <button class="btn-outline" type="button" style="flex:1;" onclick="signUpWithEmail()">Sign Up</button>
+    </div>
+  </div>
+</div>
+
+<!-- UPGRADE MODAL (RAZORPAY ₹29/MONTH) -->
+<div id="upgrade-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeUpgradeModal()">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3>Unlock Test Series Pro — ₹29/month</h3>
+      <button class="modal-close" type="button" onclick="closeUpgradeModal()">×</button>
+    </div>
+    <div class="meta">
+      Get unlimited access to all Chapter-Wise tests, Subject Mocks, PYQs, Full Mocks & Current Affairs tests.
+    </div>
+    <div class="modal-note">
+      Please enter the same Gmail/email you used to log in (<strong id="upgrade-user-email"></strong>) during payment so your Pro access unlocks automatically.
+    </div>
+    <div id="rzp-button-container" class="rzp-box"></div>
+    <div id="upgrade-status-msg" class="meta" style="text-align:center;"></div>
+    <button class="btn-green" type="button" style="width:100%;" onclick="refreshSubscriptionStatus(true)">
+      I've Paid — Refresh Status
+    </button>
+  </div>
+</div>
+
 <script>
   const SUPABASE_URL = "https://satspcnzbkxayhxamfsu.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_fpsvh9G8w8R28H_veWToNQ_3M0BEF11";
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  // Auth & Subscription State (only uses `test_series_subscriptions`)
+  let currentUser = null;
+  let isProUser = false;
+  let currentSubInfo = null;
+  let pendingLaunchFn = null;
+
+  async function refreshSubscriptionStatus(fromModalBtn) {
+    const statusMsg = document.getElementById("upgrade-status-msg");
+    if (!currentUser || !currentUser.email) {
+      isProUser = false;
+      currentSubInfo = null;
+      renderAuthBar();
+      return false;
+    }
+
+    if (fromModalBtn && statusMsg) {
+      statusMsg.textContent = "Checking your subscription status...";
+    }
+
+    try {
+      const { data, error } = await sb
+        .from("test_series_subscriptions")
+        .select("status, expires_at")
+        .eq("email", currentUser.email.toLowerCase())
+        .maybeSingle();
+
+      if (error) throw error;
+
+      currentSubInfo = data || null;
+      const validStatus = data && (data.status === "active" || data.status === "cancelled");
+      const notExpired = data && data.expires_at && new Date(data.expires_at) > new Date();
+      isProUser = Boolean(validStatus && notExpired);
+    } catch (err) {
+      console.error("Subscription check error:", err);
+      isProUser = false;
+    }
+
+    renderAuthBar();
+    // Re-render current list view so FREE/PRO badges update immediately
+    if (!document.getElementById("view-home").classList.contains("hidden")) renderSection();
+    if (!document.getElementById("view-subject").classList.contains("hidden")) renderSubjectView();
+    if (!document.getElementById("view-subject-mocks").classList.contains("hidden")) renderSubjectMocksView();
+
+    if (fromModalBtn && statusMsg) {
+      if (isProUser) {
+        statusMsg.style.color = "var(--green)";
+        statusMsg.textContent = "Pro unlocked! Opening your test...";
+        setTimeout(() => {
+          closeUpgradeModal();
+          if (pendingLaunchFn) {
+            const fn = pendingLaunchFn;
+            pendingLaunchFn = null;
+            fn();
+          }
+        }, 600);
+      } else {
+        statusMsg.style.color = "var(--red)";
+        statusMsg.textContent = "Payment not detected yet. If you just paid, wait 10–15 seconds and click Refresh again.";
+      }
+    }
+    return isProUser;
+  }
+
+  function renderAuthBar() {
+    const bar = document.getElementById("auth-bar");
+    if (!bar) return;
+    if (!currentUser) {
+      bar.innerHTML = `<button class="btn btn-sm" type="button" onclick="openAuthModal()">Sign In</button>`;
+      return;
+    }
+    const email = currentUser.email || "Signed In";
+    const proTag = isProUser ? `<span class="pro-chip">PRO</span>` : "";
+    bar.innerHTML = `
+      <span class="user-chip" title="${email}">${email} ${proTag}</span>
+      <button class="btn-outline btn-sm" type="button" onclick="logoutUser()">Logout</button>
+    `;
+  }
+
+  function openAuthModal() {
+    document.getElementById("auth-error").textContent = "";
+    document.getElementById("auth-modal").classList.remove("hidden");
+  }
+  function closeAuthModal() {
+    document.getElementById("auth-modal").classList.add("hidden");
+  }
+
+  async function signInWithGoogle() {
+    const { error } = await sb.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: window.location.origin },
+    });
+    if (error) document.getElementById("auth-error").textContent = error.message;
+  }
+
+  async function signInWithEmail() {
+    const email = document.getElementById("auth-email").value.trim();
+    const password = document.getElementById("auth-password").value;
+    const errEl = document.getElementById("auth-error");
+    errEl.textContent = "";
+    if (!email || !password) {
+      errEl.textContent = "Please enter both email and password.";
+      return;
+    }
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) {
+      errEl.textContent = error.message;
+      return;
+    }
+    currentUser = data.user;
+    closeAuthModal();
+    await refreshSubscriptionStatus(false);
+    if (pendingLaunchFn && isProUser) {
+      const fn = pendingLaunchFn;
+      pendingLaunchFn = null;
+      fn();
+    }
+  }
+
+  async function signUpWithEmail() {
+    const email = document.getElementById("auth-email").value.trim();
+    const password = document.getElementById("auth-password").value;
+    const errEl = document.getElementById("auth-error");
+    errEl.style.color = "var(--red)";
+    errEl.textContent = "";
+    if (!email || password.length < 6) {
+      errEl.textContent = "Enter a valid email and a password (min 6 characters).";
+      return;
+    }
+    const { data, error } = await sb.auth.signUp({ email, password });
+    if (error) {
+      errEl.textContent = error.message;
+      return;
+    }
+    if (data.session && data.user) {
+      currentUser = data.user;
+      closeAuthModal();
+      await refreshSubscriptionStatus(false);
+    } else {
+      errEl.style.color = "var(--green)";
+      errEl.textContent = "Account created! Check your email to verify, then sign in.";
+    }
+  }
+
+  async function logoutUser() {
+    await sb.auth.signOut();
+    currentUser = null;
+    isProUser = false;
+    currentSubInfo = null;
+    renderAuthBar();
+    if (!document.getElementById("view-home").classList.contains("hidden")) renderSection();
+    if (!document.getElementById("view-subject").classList.contains("hidden")) renderSubjectView();
+    if (!document.getElementById("view-subject-mocks").classList.contains("hidden")) renderSubjectMocksView();
+  }
+
+  function openUpgradeModal(launchFn) {
+    pendingLaunchFn = launchFn || null;
+    if (!currentUser) {
+      openAuthModal();
+      return;
+    }
+    document.getElementById("upgrade-user-email").textContent = currentUser.email || "";
+    const statusMsg = document.getElementById("upgrade-status-msg");
+    statusMsg.style.color = "var(--muted)";
+    statusMsg.textContent = "";
+
+    // Dynamically inject Razorpay Subscription Button so the script executes every time modal opens
+    const container = document.getElementById("rzp-button-container");
+    container.innerHTML = "";
+    const form = document.createElement("form");
+    const script = document.createElement("script");
+    script.src = "https://cdn.razorpay.com/static/widget/subscription-button.js";
+    script.setAttribute("data-subscription_button_id", "pl_UIgmLvwZ5ERou1");
+    script.setAttribute("data-button_theme", "brand-color");
+    script.async = true;
+    form.appendChild(script);
+    container.appendChild(form);
+
+    document.getElementById("upgrade-modal").classList.remove("hidden");
+  }
+
+  function closeUpgradeModal() {
+    document.getElementById("upgrade-modal").classList.add("hidden");
+  }
+
+  async function initAuth() {
+    try {
+      const { data } = await sb.auth.getSession();
+      currentUser = data?.session?.user || null;
+      await refreshSubscriptionStatus(false);
+    } catch (err) {
+      console.error("Auth init error:", err);
+    }
+    sb.auth.onAuthStateChange(async (_event, session) => {
+      currentUser = session?.user || null;
+      await refreshSubscriptionStatus(false);
+    });
+  }
 
   // 2026-27 Scaled UPSC Prelims Cut-Off Benchmarks
   const GS_CUTOFFS = [
@@ -821,8 +1110,6 @@
     return String(s || "").replace(/\([^)]*\)/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
   }
 
-  // Strict chapter matcher:
-  // 1) exact full name -> 2) main title only (ignores parentheses) -> 3) token overlap on main title -> 4) full text fallback
   function mapQuestionsToStandardChapters(subj, qs, standardChapters) {
     const buckets = {};
     standardChapters.forEach((ch) => (buckets[ch] = []));
@@ -836,18 +1123,13 @@
         return;
       }
 
-      // 1. Exact full chapter name match
       let matched = standardChapters.find((std) => std.toLowerCase() === rawLower);
-
-      // 2. Match against MAIN chapter title ONLY (prevents "Literature" matching "Sangam Age (... — Literature)")
       if (!matched) {
         matched = standardChapters.find((std) => {
           const mainTitle = stripParens(std);
           return mainTitle === rawLower || mainTitle.includes(rawLower) || rawLower.includes(mainTitle);
         });
       }
-
-      // 3. Best token overlap against MAIN titles first
       if (!matched) {
         const qTokens = normTokens(rawCh);
         let bestScore = 0;
@@ -859,7 +1141,6 @@
             matched = std;
           }
         });
-        // 4. Fallback: full chapter string only if main titles had 0 overlap
         if (!matched) {
           standardChapters.forEach((std) => {
             const fullTokens = normTokens(std);
@@ -879,7 +1160,6 @@
     return { buckets, otherQs };
   }
 
-  // Extract "January 2026" style label from source_file / chapter / exam
   function detectMonthYear(q) {
     const hay = `${q.source_file || ""} ${q.chapter || ""} ${q.exam || ""}`.toLowerCase();
     let foundMonth = null;
@@ -1069,9 +1349,10 @@
       const grid = document.createElement("div");
       grid.className = "grid";
 
-      monthKeys.forEach((label) => {
+      monthKeys.forEach((label, idx) => {
         const qs = byMonth[label];
         const title = `Current Affairs — ${label}`;
+        const isFree = idx === 0;
         addCard(
           grid,
           label,
@@ -1079,7 +1360,8 @@
           qs.length * 72,
           "+2 / -0.66",
           () => launchTest(title, qs, qs.length * 72, "home"),
-          qs.length > 0 ? "Monthly Current Affairs PDF Test" : "Upload PDF for this month to activate"
+          qs.length > 0 ? "Monthly Current Affairs PDF Test" : "Upload PDF for this month to activate",
+          isFree
         );
       });
 
@@ -1092,7 +1374,8 @@
           undated.length * 72,
           "+2 / -0.66",
           () => launchTest(title, undated, undated.length * 72, "home"),
-          "Unassigned month"
+          "Unassigned month",
+          false
         );
       }
 
@@ -1124,6 +1407,7 @@
             <div class="meta" style="margin-bottom:4px;">Subject ${idx + 1}</div>
             <h3>${subj}</h3>
             <div class="pill-row">
+              <span class="pill-free">1st Test FREE</span>
               <span class="pill">${chCount} Chapters</span>
               <span class="pill">${qs.length} Qs Ready</span>
               <span class="pill">${marking}</span>
@@ -1146,6 +1430,7 @@
             <div class="meta" style="margin-bottom:4px;">Subject ${idx + 1} • Weighted Mock Series</div>
             <h3>${subj}</h3>
             <div class="pill-row">
+              <span class="pill-free">Mock 1 FREE</span>
               <span class="pill">${mockSets} Mock${mockSets === 1 ? "" : "s"}</span>
               <span class="pill">${qs.length} Qs Ready</span>
               <span class="pill">${marking}</span>
@@ -1171,11 +1456,18 @@
         area.innerHTML = `<div class="meta">No PYQ papers ready yet.</div>`;
         return;
       }
-      keys.forEach((k) => {
+      keys.forEach((k, idx) => {
         const qs = grouped[k];
         const title = k.replace(/_/g, " ");
-        addCard(grid, title, qs.length, qs.length * secPerQ, marking,
-          () => launchTest(title, qs, qs.length * secPerQ, "home")
+        addCard(
+          grid,
+          title,
+          qs.length,
+          qs.length * secPerQ,
+          marking,
+          () => launchTest(title, qs, qs.length * secPerQ, "home"),
+          null,
+          idx === 0
         );
       });
       area.appendChild(grid);
@@ -1206,7 +1498,8 @@
           actualTime,
           marking,
           () => launchTest(p.name, mockQs, actualTime, "home"),
-          `UPSC Weighted • ${isCsat ? "47% Quant/DI • 33% RC • 20% LR" : "Polity 15% • Econ 15% • Hist 16% • Geo 14% • Env 14% • Sci 14% • CA/IR 12%"}`
+          `UPSC Weighted • ${isCsat ? "47% Quant/DI • 33% RC • 20% LR" : "Polity 15% • Econ 15% • Hist 16% • Geo 14% • Env 14% • Sci 14% • CA/IR 12%"}`,
+          idx === 0
         );
       });
       area.appendChild(grid);
@@ -1248,15 +1541,20 @@
       const cQs = buckets[ch] || [];
       const chTitle = `${activeSubject} — ${ch}`;
       const info = getAttemptInfo(activeExam, chTitle);
+      const isFree = idx === 0;
+      const isLocked = !isFree && !isProUser;
+      const badge = isFree ? `<span class="pill-free">FREE</span>` : `<span class="pill-pro">${isProUser ? "PRO ✓" : "PRO 🔒"}</span>`;
+
       const row = document.createElement("div");
       row.className = "chapter-row " + (cQs.length > 0 ? "has-qs" : "no-qs");
 
       const rightHtml = cQs.length > 0
-        ? `${attemptBadgeHtml(info)}
+        ? `${badge}
+           ${attemptBadgeHtml(info)}
            <span class="pill">${cQs.length} Qs</span>
            <span class="pill">${formatDuration(cQs.length * secPerQ)}</span>
-           <button class="btn btn-sm ${info.count > 0 ? "btn-reattempt" : ""}" type="button">${info.count > 0 ? "Attempt " + (info.count + 1) : "Start Test"}</button>`
-        : `<span class="pill-empty">0 Qs — Coming Soon</span>`;
+           <button class="btn btn-sm ${isLocked ? "btn-pro" : (info.count > 0 ? "btn-reattempt" : "")}" type="button">${isLocked ? "Unlock Pro" : (info.count > 0 ? "Attempt " + (info.count + 1) : "Start Test")}</button>`
+        : `${badge}<span class="pill-empty">0 Qs — Coming Soon</span>`;
 
       row.innerHTML = `
         <div class="ch-left">
@@ -1266,7 +1564,11 @@
         <div class="ch-right">${rightHtml}</div>
       `;
       if (cQs.length > 0) {
-        row.onclick = () => launchTest(chTitle, cQs, cQs.length * secPerQ, "subject");
+        const startFn = () => launchTest(chTitle, cQs, cQs.length * secPerQ, "subject");
+        row.onclick = () => {
+          if (isLocked) openUpgradeModal(startFn);
+          else startFn();
+        };
       }
       listEl.appendChild(row);
     });
@@ -1274,6 +1576,8 @@
     if (otherQs.length > 0) {
       const chTitle = `${activeSubject} — Miscellaneous / Mixed Questions`;
       const info = getAttemptInfo(activeExam, chTitle);
+      const isLocked = !isProUser;
+      const badge = `<span class="pill-pro">${isProUser ? "PRO ✓" : "PRO 🔒"}</span>`;
       const row = document.createElement("div");
       row.className = "chapter-row has-qs";
       row.innerHTML = `
@@ -1282,13 +1586,18 @@
           <strong>Miscellaneous / Mixed Questions</strong>
         </div>
         <div class="ch-right">
+          ${badge}
           ${attemptBadgeHtml(info)}
           <span class="pill">${otherQs.length} Qs</span>
           <span class="pill">${formatDuration(otherQs.length * secPerQ)}</span>
-          <button class="btn btn-sm ${info.count > 0 ? "btn-reattempt" : ""}" type="button">${info.count > 0 ? "Attempt " + (info.count + 1) : "Start Test"}</button>
+          <button class="btn btn-sm ${isLocked ? "btn-pro" : (info.count > 0 ? "btn-reattempt" : "")}" type="button">${isLocked ? "Unlock Pro" : (info.count > 0 ? "Attempt " + (info.count + 1) : "Start Test")}</button>
         </div>
       `;
-      row.onclick = () => launchTest(chTitle, otherQs, otherQs.length * secPerQ, "subject");
+      const startFn = () => launchTest(chTitle, otherQs, otherQs.length * secPerQ, "subject");
+      row.onclick = () => {
+        if (isLocked) openUpgradeModal(startFn);
+        else startFn();
+      };
       listEl.appendChild(row);
     }
 
@@ -1341,7 +1650,8 @@
         actualTime,
         marking,
         () => launchTest(title, mockQs, actualTime, "subject-mocks"),
-        "Balanced across all available chapters"
+        "Balanced across all available chapters",
+        idx === 0
       );
     });
 
@@ -1350,11 +1660,16 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function addCard(grid, title, count, durationSec, marking, onStart, subtitle) {
+  function addCard(grid, title, count, durationSec, marking, onStart, subtitle, isFree) {
     const info = getAttemptInfo(activeExam, title);
+    const isLocked = !isFree && !isProUser;
+    const accessBadge = isFree
+      ? `<span class="pill-free">FREE</span>`
+      : `<span class="pill-pro">${isProUser ? "PRO ✓" : "PRO 🔒"}</span>`;
+
     const btnText = count === 0
       ? "Coming Soon"
-      : (info.count > 0 ? `Reattempt (Attempt ${info.count + 1})` : "Start Test");
+      : (isLocked ? "Unlock Pro — ₹29/mo" : (info.count > 0 ? `Reattempt (Attempt ${info.count + 1})` : "Start Test"));
 
     const card = document.createElement("div");
     card.className = "card";
@@ -1363,15 +1678,21 @@
         ${subtitle ? `<div class="meta" style="margin-bottom:4px;">${subtitle}</div>` : ""}
         <h3>${title}</h3>
         <div class="pill-row">
+          ${accessBadge}
           <span class="pill">${count} Qs</span>
           <span class="pill">${count > 0 ? formatDuration(durationSec) : "0 min"}</span>
           <span class="pill">${marking}</span>
           ${attemptBadgeHtml(info)}
         </div>
       </div>
-      <button class="btn ${info.count > 0 ? "btn-reattempt" : ""}" ${count === 0 ? "disabled" : ""}>${btnText}</button>
+      <button class="btn ${isLocked ? "btn-pro" : (info.count > 0 ? "btn-reattempt" : "")}" ${count === 0 ? "disabled" : ""}>${btnText}</button>
     `;
-    if (count > 0) card.querySelector("button").onclick = onStart;
+    if (count > 0) {
+      card.querySelector("button").onclick = () => {
+        if (isLocked) openUpgradeModal(onStart);
+        else onStart();
+      };
+    }
     grid.appendChild(card);
   }
 
@@ -1714,6 +2035,7 @@
     }
   });
 
+  initAuth();
   loadExamData("gs");
 </script>
 </body>
