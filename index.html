@@ -3,1079 +3,1718 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Study Focus Tests — Testbook-Style Bilingual Mock Tests & PYQs</title>
+  <title>Study Focus Tests — UPSC Prelims, CSAT & Current Affairs</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #0b1120;
-      --surface: #151e32;
-      --surface-2: #1e293b;
-      --border: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #3b82f6;
-      --accent-hover: #2563eb;
-      --green: #22c55e;
-      --red: #ef4444;
-      --purple: #a855f7;
-      --amber: #f59e0b;
-      --gray: #475569;
+      --primary: #1a73e8;
+      --primary-dark: #1557b0;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --green: #16a34a;
+      --red: #dc2626;
+      --purple: #7c3aed;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      line-height: 1.45;
-    }
-    .hidden { display: none !important; }
-    button { font-family: inherit; cursor: pointer; }
-
-    /* Header */
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); }
     header {
-      background: rgba(11, 17, 32, 0.95);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 18px;
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      backdrop-filter: blur(8px);
+      background: var(--card); border-bottom: 1px solid var(--border);
+      padding: 14px 24px; display: flex; justify-content: space-between;
+      align-items: center; position: sticky; top: 0; z-index: 10; gap: 12px; flex-wrap: wrap;
     }
-    .header-inner {
-      max-width: 1200px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
+    header h1 { font-size: 18px; color: var(--primary); cursor: pointer; }
+    .name-input {
+      padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px;
+      font-size: 13px; width: 170px;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 700;
-      font-size: 1.1rem;
-      cursor: pointer;
+    .container { max-width: 1140px; margin: 22px auto; padding: 0 16px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    .tab-btn {
+      padding: 10px 18px; border: 1px solid var(--border); background: var(--card);
+      border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px;
     }
-    .brand-dot {
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 10px rgba(59,130,246,0.7);
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .section-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; border-bottom: 2px solid var(--border); padding-bottom: 10px; }
+    .sec-btn {
+      padding: 8px 16px; border: none; background: transparent;
+      cursor: pointer; font-weight: 600; color: var(--muted); font-size: 14px; border-radius: 6px;
     }
-    .lang-toggle {
-      display: inline-flex;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      overflow: hidden;
+    .sec-btn.active { color: var(--primary); background: #e8f0fe; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 18px; box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+      transition: border-color 0.15s, box-shadow 0.15s;
     }
-    .lang-btn {
-      background: transparent;
-      color: var(--muted);
-      border: none;
-      padding: 6px 12px;
-      font-size: 0.85rem;
-      font-weight: 600;
-    }
-    .lang-btn.active { background: var(--accent); color: #fff; }
+    .card.clickable { cursor: pointer; }
+    .card.clickable:hover { border-color: var(--primary); box-shadow: 0 3px 8px rgba(26,115,232,0.12); }
+    .card h3 { font-size: 15px; line-height: 1.4; }
+    .meta { font-size: 13px; color: var(--muted); }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .pill { background: #f3f4f6; color: #374151; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 99px; }
+    .pill-done { background: #dcfce7; color: #166534; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 99px; }
+    .pill-empty { background: #f9fafb; color: #9ca3af; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 99px; }
 
-    main {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 20px 16px 60px;
+    /* Subject Drill-Down View */
+    .drill-header {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 16px 20px; margin-bottom: 16px; display: flex; justify-content: space-between;
+      align-items: center; flex-wrap: wrap; gap: 12px;
     }
+    .chapter-stack { display: flex; flex-direction: column; gap: 8px; }
+    .chapter-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 12px 16px; border: 1px solid var(--border); border-radius: 8px;
+      background: var(--card); transition: background 0.15s, border-color 0.15s; flex-wrap: wrap;
+    }
+    .chapter-row.has-qs { cursor: pointer; }
+    .chapter-row.has-qs:hover { background: #eff6ff; border-color: var(--primary); }
+    .chapter-row.no-qs { opacity: 0.72; }
+    .ch-left { display: flex; align-items: center; gap: 12px; font-size: 14px; flex: 1; min-width: 220px; }
+    .ch-num {
+      background: #e8f0fe; color: var(--primary); font-weight: 700; font-size: 12px;
+      min-width: 28px; height: 28px; border-radius: 6px; display: inline-flex;
+      align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .ch-right { display: flex; align-items: center; gap: 8px; white-space: nowrap; flex-wrap: wrap; }
 
-    /* Buttons */
     .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: 9px;
-      padding: 9px 15px;
-      font-size: 0.9rem;
-      font-weight: 600;
+      background: var(--primary); color: #fff; border: none; padding: 9px 15px;
+      border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13.5px;
     }
-    .btn:hover { background: var(--accent-hover); }
-    .btn.secondary {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--text);
+    .btn:hover { background: var(--primary-dark); }
+    .btn-sm { padding: 6px 12px; font-size: 12.5px; }
+    .btn-reattempt { background: #0f766e; }
+    .btn-reattempt:hover { background: #115e59; }
+    .btn-outline {
+      background: #fff; color: var(--text); border: 1px solid var(--border);
+      padding: 9px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px;
     }
-    .btn.secondary:hover { background: var(--surface-2); }
-    .btn.success { background: var(--green); color: #052e16; }
-    .btn.purple { background: var(--purple); color: #fff; }
-    .btn.danger { background: var(--red); color: #fff; }
-    .btn.sm { padding: 6px 11px; font-size: 0.82rem; }
+    .btn-purple { background: var(--purple); color: #fff; border: none; padding: 9px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px; }
+    .btn-green { background: var(--green); color: #fff; border: none; padding: 9px 16px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 14px; }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    /* Home: Categories & Exams */
-    .hero { margin-bottom: 18px; }
-    .hero h1 { font-size: 1.55rem; margin-bottom: 4px; }
-    .hero p { color: var(--muted); font-size: 0.93rem; }
-    .search-bar {
-      width: 100%;
-      max-width: 480px;
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 0.95rem;
-      margin-bottom: 16px;
-      outline: none;
+    /* Test Player Layout */
+    .test-topbar {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 18px; margin-bottom: 16px; display: flex; flex-wrap: wrap;
+      justify-content: space-between; align-items: center; gap: 12px;
     }
-    .search-bar:focus { border-color: var(--accent); }
-    .chips {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 10px;
-      margin-bottom: 18px;
-    }
-    .chip {
-      white-space: nowrap;
-      background: var(--surface);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 7px 14px;
-      font-size: 0.84rem;
-      font-weight: 500;
-    }
-    .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
-      gap: 13px;
-    }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-      transition: border-color 0.15s, transform 0.12s;
-    }
-    .card:hover { border-color: var(--accent); transform: translateY(-2px); }
-    .exam-card { cursor: pointer; }
-    .badge-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
-    .badge {
-      font-size: 0.72rem;
-      font-weight: 600;
-      padding: 3px 8px;
-      border-radius: 6px;
-      background: rgba(59,130,246,0.16);
-      color: #93c5fd;
-    }
-    .badge.pyp { background: rgba(245,158,11,0.16); color: #fcd34d; }
-    .badge.green { background: rgba(34,197,94,0.16); color: #86efac; }
-    .badge.red { background: rgba(239,68,68,0.16); color: #fca5a5; }
-    .badge.purple { background: rgba(168,85,247,0.16); color: #d8b4fe; }
-    .card-title { font-size: 1rem; font-weight: 600; }
-    .card-meta { color: var(--muted); font-size: 0.83rem; }
-
-    /* Exam Hub Tabs */
-    .hub-header {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
-      margin-bottom: 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .tabs {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 10px;
-      margin-bottom: 18px;
-    }
-    .tab-btn {
-      white-space: nowrap;
-      background: var(--surface);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 14px;
-      font-size: 0.86rem;
-      font-weight: 600;
-    }
-    .tab-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-
-    /* Instructions Screen */
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 22px;
-      max-width: 820px;
-      margin: 0 auto;
-    }
-    .rules-list { margin: 14px 0 18px 20px; color: #cbd5e1; font-size: 0.93rem; }
-    .rules-list li { margin-bottom: 8px; }
-    .legend-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin: 12px 0;
-    }
-    .legend-dot {
-      display: inline-block;
-      width: 14px;
-      height: 14px;
-      border-radius: 4px;
-      vertical-align: middle;
-      margin-right: 5px;
-    }
-
-    /* Live Exam Hall (TCS iON / Testbook Layout) */
-    .exam-topbar {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-    }
-    .timer-pill {
-      background: #0f172a;
-      border: 1px solid var(--amber);
-      color: var(--amber);
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      padding: 6px 14px;
-      border-radius: 8px;
-      font-size: 0.95rem;
-    }
-    .section-tabs {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      margin-bottom: 12px;
-    }
-    .exam-layout {
-      display: grid;
-      grid-template-columns: 1fr 300px;
-      gap: 14px;
-    }
-    @media (max-width: 860px) {
-      .exam-layout { grid-template-columns: 1fr; }
-    }
-    .question-panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      min-height: 430px;
+    .timer-box { font-weight: 700; font-size: 16px; color: var(--red); background: #fef2f2; padding: 6px 12px; border-radius: 6px; }
+    .test-layout { display: grid; grid-template-columns: 1fr 300px; gap: 18px; align-items: start; }
+    @media (max-width: 840px) { .test-layout { grid-template-columns: 1fr; } }
+    .q-panel, .palette-panel {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px;
     }
     .q-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-bottom: 10px;
-      margin-bottom: 14px;
-      border-bottom: 1px solid var(--border);
-      gap: 8px;
-      flex-wrap: wrap;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+      border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 16px; font-size: 14px;
     }
-    .q-text {
-      font-size: 1.04rem;
-      font-weight: 500;
-      margin-bottom: 16px;
-      white-space: pre-wrap;
+    .badge { background: #e8f0fe; color: var(--primary); padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; }
+    .passage-box {
+      background: #f9fafb; border-left: 4px solid var(--primary); padding: 12px 14px;
+      margin-bottom: 16px; font-size: 14px; white-space: pre-wrap; line-height: 1.5;
     }
-    .options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
-    .option-btn {
-      text-align: left;
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 11px 14px;
-      font-size: 0.94rem;
+    .q-text { font-size: 16px; line-height: 1.6; white-space: pre-wrap; margin-bottom: 18px; }
+    .options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+    .opt-label {
+      display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px;
+      border: 1px solid var(--border); border-radius: 8px; cursor: pointer; line-height: 1.4;
     }
-    .option-btn:hover { border-color: var(--accent); }
-    .option-btn.selected { border-color: var(--accent); background: rgba(59,130,246,0.18); }
-    .option-btn.correct { border-color: var(--green); background: rgba(34,197,94,0.18); }
-    .option-btn.wrong { border-color: var(--red); background: rgba(239,68,68,0.18); }
-    .q-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-    }
-
-    /* Palette */
-    .palette-panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-    }
-    .palette-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
-      margin-top: 12px;
-    }
+    .opt-label:hover { background: #f9fafb; }
+    .opt-label.selected { border-color: var(--primary); background: #eff6ff; }
+    .q-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; border-top: 1px solid var(--border); padding-top: 14px; }
+    .status-counts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; font-size: 12px; }
+    .status-item { display: flex; align-items: center; gap: 6px; }
+    .dot { width: 14px; height: 14px; border-radius: 3px; display: inline-block; border: 1px solid #d1d5db; }
+    .dot.ans { background: var(--green); border-color: var(--green); }
+    .dot.not-ans { background: var(--red); border-color: var(--red); }
+    .dot.rev { background: var(--purple); border-color: var(--purple); }
+    .dot.nv { background: #fff; }
+    .palette-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 12px 0; max-height: 360px; overflow-y: auto; }
     .pal-btn {
-      position: relative;
-      height: 36px;
-      border-radius: 7px;
-      border: 1px solid var(--border);
-      background: var(--gray);
-      color: #fff;
-      font-weight: 600;
-      font-size: 0.85rem;
+      height: 36px; border: 1px solid var(--border); border-radius: 6px;
+      background: #fff; cursor: pointer; font-weight: 600; font-size: 13px;
     }
-    .pal-btn.answered { background: var(--green); border-color: var(--green); color: #052e16; }
-    .pal-btn.not-answered { background: var(--red); border-color: var(--red); color: #fff; }
-    .pal-btn.marked { background: var(--purple); border-color: var(--purple); color: #fff; }
-    .pal-btn.answered-marked { background: var(--purple); border-color: var(--purple); color: #fff; }
-    .pal-btn.answered-marked::after {
-      content: "";
-      position: absolute;
-      right: 3px;
-      bottom: 3px;
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--green);
-    }
-    .pal-btn.current { outline: 2px solid #fff; outline-offset: 1px; }
+    .pal-btn.not-answered { background: var(--red); color: #fff; border-color: var(--red); }
+    .pal-btn.answered { background: var(--green); color: #fff; border-color: var(--green); }
+    .pal-btn.review { background: var(--purple); color: #fff; border-color: var(--purple); }
+    .pal-btn.current { outline: 2px solid var(--primary); outline-offset: 1px; }
 
-    /* Scorecard Table */
-    .score-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-      gap: 10px;
-      margin: 16px 0;
+    /* Results, Cut-off, Leaderboard & Solution Filters */
+    .summary-bar { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 18px; }
+    .stat-box { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 14px 20px; flex: 1; min-width: 130px; text-align: center; }
+    .stat-box h2 { font-size: 22px; margin-bottom: 4px; }
+    .analysis-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 22px; }
+    @media (max-width: 780px) { .analysis-grid { grid-template-columns: 1fr; } }
+    .panel-box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; }
+    .panel-box h3 { font-size: 15px; margin-bottom: 12px; }
+    .cutoff-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13.5px;
     }
-    .score-card {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      text-align: center;
+    .cutoff-row:last-child { border-bottom: none; }
+    .tag-pass { background: #dcfce7; color: #166534; padding: 3px 8px; border-radius: 4px; font-weight: 700; font-size: 12px; }
+    .tag-fail { background: #fee2e2; color: #991b1b; padding: 3px 8px; border-radius: 4px; font-weight: 700; font-size: 12px; }
+    .tag-safe { background: #dbeafe; color: #1e40af; padding: 3px 8px; border-radius: 4px; font-weight: 700; font-size: 12px; }
+    .lb-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .lb-table th, .lb-table td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--border); }
+    .lb-table tr.me { background: #eff6ff; font-weight: 700; }
+
+    .sol-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .sol-filter-btn {
+      padding: 7px 14px; border: 1px solid var(--border); background: var(--card);
+      border-radius: 99px; cursor: pointer; font-weight: 600; font-size: 13px; color: var(--text);
     }
-    .score-num { font-size: 1.45rem; font-weight: 700; }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 16px 0;
-      font-size: 0.88rem;
-    }
-    th, td {
-      padding: 10px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-    }
-    th { color: var(--muted); font-weight: 600; }
-    .explanation {
-      background: var(--bg);
-      border-left: 3px solid var(--accent);
-      padding: 12px 14px;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      color: #cbd5e1;
-      margin-top: 10px;
-    }
-    .status { text-align: center; padding: 36px 16px; color: var(--muted); }
+    .sol-filter-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .sol-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; margin-bottom: 16px; }
+    .sol-card.sol-correct { border-left: 4px solid var(--green); }
+    .sol-card.sol-wrong { border-left: 4px solid var(--red); }
+    .sol-card.sol-skipped { border-left: 4px solid #9ca3af; }
+    .sol-exp { background: #f0fdf4; border-left: 4px solid var(--green); padding: 12px 14px; margin-top: 12px; white-space: pre-wrap; font-size: 14px; line-height: 1.55; }
+    .correct-tag { color: var(--green); font-weight: 700; }
+    .wrong-tag { color: var(--red); font-weight: 700; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <header>
-    <div class="header-inner">
-      <div class="brand" onclick="goHome()">
-        <span class="brand-dot"></span>
-        <span>Study Focus Tests</span>
+
+<header>
+  <h1 onclick="showHome()">Study Focus Tests</h1>
+  <div style="display:flex; align-items:center; gap:10px;">
+    <span class="meta">Name (for Rank):</span>
+    <input type="text" id="student-name" class="name-input" placeholder="Aspirant" maxlength="30" />
+  </div>
+</header>
+
+<div class="container">
+  <!-- HOME VIEW -->
+  <section id="view-home">
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-gs" onclick="switchExam('gs')">UPSC Prelims (GS Paper I)</button>
+      <button class="tab-btn" id="tab-csat" onclick="switchExam('csat')">CSAT (GS Paper II)</button>
+      <button class="tab-btn" id="tab-ca" onclick="switchExam('ca')">Current Affairs (Month-Wise)</button>
+    </div>
+
+    <div class="section-tabs" id="section-tabs">
+      <button class="sec-btn active" id="sec-chapters" onclick="switchSection('chapters')">Chapter-Wise Tests</button>
+      <button class="sec-btn" id="sec-subject-mocks" onclick="switchSection('subject-mocks')">Full Subject Mocks</button>
+      <button class="sec-btn" id="sec-pyq" onclick="switchSection('pyq')">Previous Year Papers</button>
+      <button class="sec-btn" id="sec-mocks" onclick="switchSection('mocks')">Full Mock Tests</button>
+    </div>
+
+    <p id="loading-msg" class="meta" style="margin-bottom: 14px;">Loading live questions from Supabase...</p>
+    <div id="content-area"></div>
+  </section>
+
+  <!-- SUBJECT CHAPTER DRILL-DOWN VIEW -->
+  <section id="view-subject" class="hidden">
+    <div style="margin-bottom: 12px;">
+      <button class="btn-outline" onclick="showHome()">← Back to Subjects</button>
+    </div>
+    <div class="drill-header">
+      <div>
+        <h2 id="subj-view-title" style="font-size: 19px; margin-bottom: 4px;">Subject</h2>
+        <div class="pill-row" id="subj-view-pills"></div>
       </div>
-      <div class="lang-toggle">
-        <button class="lang-btn active" id="langEn" onclick="setLang('en')">English</button>
-        <button class="lang-btn" id="langHi" onclick="setLang('hi')">हिन्दी</button>
+      <button class="btn" id="subj-full-mock-btn">Open Subject Mocks →</button>
+    </div>
+    <div id="subj-chapters-list" class="chapter-stack"></div>
+  </section>
+
+  <!-- SUBJECT MULTIPLE WEIGHTED MOCKS VIEW -->
+  <section id="view-subject-mocks" class="hidden">
+    <div style="margin-bottom: 12px; display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn-outline" onclick="showHome()">← Back to All Subjects</button>
+      <button class="btn-outline" onclick="openSubjectView(activeSubject)">View Chapter-Wise Tests</button>
+    </div>
+    <div class="drill-header">
+      <div>
+        <h2 id="subjmocks-view-title" style="font-size: 19px; margin-bottom: 4px;">Subject Full Mocks</h2>
+        <div class="pill-row" id="subjmocks-view-pills"></div>
       </div>
     </div>
-  </header>
+    <div id="subjmocks-grid" class="grid"></div>
+  </section>
 
-  <main>
-    <!-- 1. Home: 18 Categories & 63 Exams -->
-    <section id="homeView">
-      <div class="hero">
-        <h1 id="heroTitle">India's Competitive Exam Mock Test Hub</h1>
-        <p id="heroSub">Choose your exam to access Full Mocks, Subject Tests, Chapter Tests, PYPs & Advanced Mocks.</p>
+  <!-- TEST PLAYER VIEW -->
+  <section id="view-test" class="hidden">
+    <div class="test-topbar">
+      <div>
+        <strong id="test-title">Mock Test</strong>
+        <div class="meta" id="test-marking"></div>
       </div>
-      <input type="text" id="examSearch" class="search-bar" placeholder="Search 63 exams (e.g. SSC CGL, IBPS PO, RRB NTPC)..." oninput="renderExamsGrid()" />
-      <div class="chips" id="categoryChips"></div>
-      <div id="examsGrid" class="grid"></div>
-      <div id="homeStatus" class="status">Loading exams from Supabase...</div>
-    </section>
+      <div style="display:flex; align-items:center; gap:12px;">
+        <div class="timer-box">Time Left: <span id="test-timer">00:00</span></div>
+        <button class="btn-green" onclick="submitTest()">Submit Test</button>
+      </div>
+    </div>
 
-    <!-- 2. Exam Hub: 5 Testbook Tabs -->
-    <section id="examHubView" class="hidden">
-      <div class="hub-header">
-        <div>
-          <div class="card-meta" id="hubCategory"></div>
-          <h2 id="hubExamName"></h2>
-        </div>
-        <button class="btn secondary" onclick="goHome()">← All Exams</button>
-      </div>
-      <div class="tabs" id="testTypeTabs"></div>
-      <div id="examTestsGrid" class="grid"></div>
-    </section>
-
-    <!-- 3. Instructions Screen -->
-    <section id="instructionsView" class="hidden">
-      <div class="panel">
-        <div class="badge-row" id="instBadges"></div>
-        <h2 id="instTitle" style="margin-bottom:6px;"></h2>
-        <p class="card-meta" id="instMeta"></p>
-        <ul class="rules-list" id="instRules"></ul>
-        <div class="legend-row">
-          <span><i class="legend-dot" style="background:var(--gray)"></i>Not Visited</span>
-          <span><i class="legend-dot" style="background:var(--red)"></i>Not Answered</span>
-          <span><i class="legend-dot" style="background:var(--green)"></i>Answered</span>
-          <span><i class="legend-dot" style="background:var(--purple)"></i>Marked for Review</span>
-        </div>
-        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:16px;">
-          <label class="card-meta">Default Language:</label>
-          <select id="instLang" class="search-bar" style="max-width:160px; margin:0; padding:7px 10px;">
-            <option value="en">English</option>
-            <option value="hi">हिन्दी</option>
-          </select>
-        </div>
-        <div style="display:flex; gap:10px; margin-top:20px; flex-wrap:wrap;">
-          <button class="btn secondary" onclick="backToHub()">← Back</button>
-          <button class="btn success" onclick="beginLiveExam()">I am ready to begin</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. Live Exam Hall -->
-    <section id="examHallView" class="hidden">
-      <div class="exam-topbar">
-        <div>
-          <div id="hallTitle" style="font-weight:700;"></div>
-          <div id="hallMeta" class="card-meta"></div>
-        </div>
-        <div style="display:flex; gap:10px; align-items:center;">
-          <div class="timer-pill" id="timerDisplay">00:00</div>
-          <button class="btn danger sm" onclick="confirmSubmit()">Submit</button>
-        </div>
-      </div>
-      <div class="section-tabs" id="sectionTabs"></div>
-      <div class="exam-layout">
-        <div class="question-panel">
+    <div class="test-layout">
+      <div class="q-panel">
+        <div class="q-header">
           <div>
-            <div class="q-header">
-              <strong id="qNumLabel">Question 1</strong>
-              <span class="badge green" id="qMarksBadge">+2 / -0.5</span>
-            </div>
-            <div class="q-text" id="qText"></div>
-            <div class="options" id="qOptions"></div>
+            <strong id="q-number">Question 1</strong>
+            <span class="badge" id="q-meta"></span>
           </div>
-          <div class="q-footer">
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button class="btn purple sm" onclick="markAndNext()">Mark for Review & Next</button>
-              <button class="btn secondary sm" onclick="clearResponse()">Clear Response</button>
-            </div>
-            <div style="display:flex; gap:8px;">
-              <button class="btn secondary sm" id="prevQBtn" onclick="goRelative(-1)">Previous</button>
-              <button class="btn sm" id="saveNextBtn" onclick="saveAndNext()">Save & Next</button>
-            </div>
-          </div>
+          <span class="meta" id="q-marks"></span>
         </div>
-
-        <div class="palette-panel">
-          <div style="font-weight:600; font-size:0.9rem;">Question Palette</div>
-          <div class="card-meta" id="palSectionLabel"></div>
-          <div class="palette-grid" id="paletteGrid"></div>
-          <div class="legend-row" style="margin-top:16px; gap:8px; font-size:0.75rem;">
-            <span><i class="legend-dot" style="background:var(--green);width:10px;height:10px;"></i>Answered</span>
-            <span><i class="legend-dot" style="background:var(--red);width:10px;height:10px;"></i>Skipped</span>
-            <span><i class="legend-dot" style="background:var(--purple);width:10px;height:10px;"></i>Review</span>
-            <span><i class="legend-dot" style="background:var(--gray);width:10px;height:10px;"></i>Not Visited</span>
+        <div id="q-passage" class="passage-box hidden"></div>
+        <div id="q-text" class="q-text"></div>
+        <div id="q-options" class="options"></div>
+        <div class="q-actions">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn-outline" onclick="clearResponse()">Clear Response</button>
+            <button class="btn-purple" onclick="markAndNext()">Mark for Review & Next</button>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn-outline" onclick="prevQ()">Previous</button>
+            <button class="btn" onclick="nextQ()">Save & Next</button>
           </div>
         </div>
       </div>
-    </section>
 
-    <!-- 5. Scorecard & Analysis -->
-    <section id="resultView" class="hidden">
-      <div class="panel" style="max-width:980px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-          <div>
-            <h2 id="resTitle">Test Result & Analysis</h2>
-            <p class="card-meta" id="resSub"></p>
-          </div>
-          <div id="resStatusBadge"></div>
+      <div class="palette-panel">
+        <div class="status-counts">
+          <div class="status-item"><span class="dot ans"></span> <span id="cnt-ans">0</span> Answered</div>
+          <div class="status-item"><span class="dot not-ans"></span> <span id="cnt-not-ans">0</span> Not Answered</div>
+          <div class="status-item"><span class="dot rev"></span> <span id="cnt-rev">0</span> Review</div>
+          <div class="status-item"><span class="dot nv"></span> <span id="cnt-nv">0</span> Not Visited</div>
         </div>
-        <div class="score-grid">
-          <div class="score-card"><div class="score-num" style="color:var(--accent)" id="resScore">0</div><div class="card-meta">Total Score</div></div>
-          <div class="score-card"><div class="score-num" style="color:var(--green)" id="resCorrect">0</div><div class="card-meta">Correct</div></div>
-          <div class="score-card"><div class="score-num" style="color:var(--red)" id="resWrong">0</div><div class="card-meta">Wrong</div></div>
-          <div class="score-card"><div class="score-num" style="color:var(--muted)" id="resSkipped">0</div><div class="card-meta">Unattempted</div></div>
-          <div class="score-card"><div class="score-num" style="color:var(--amber)" id="resAccuracy">0%</div><div class="card-meta">Accuracy</div></div>
-        </div>
-        <h3 style="font-size:1rem; margin-top:16px;">Section-Wise Performance</h3>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr><th>Section</th><th>Correct</th><th>Wrong</th><th>Skipped</th><th>Score</th><th>Accuracy</th><th>Cut-Off Status</th></tr>
-            </thead>
-            <tbody id="sectionBreakdownBody"></tbody>
-          </table>
-        </div>
-        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
-          <button class="btn" onclick="openSolutions()">View Detailed Solutions</button>
-          <button class="btn secondary" onclick="backToHub()">Back to Exam</button>
-          <button class="btn secondary" onclick="goHome()">All Exams</button>
-        </div>
+        <strong>Question Palette</strong>
+        <div class="palette-grid" id="palette-grid"></div>
+        <button class="btn-outline" style="width:100%; margin-top:10px;" onclick="confirmExit()">Exit Test</button>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- 6. Detailed Solutions Review -->
-    <section id="solutionsView" class="hidden">
-      <div class="panel" style="max-width:920px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
-          <h2>Detailed Solutions</h2>
-          <button class="btn secondary sm" onclick="backToResults()">← Back to Scorecard</button>
-        </div>
-        <div class="tabs" id="solFilters">
-          <button class="tab-btn active" onclick="filterSolutions('all', this)">All</button>
-          <button class="tab-btn" onclick="filterSolutions('correct', this)">Correct</button>
-          <button class="tab-btn" onclick="filterSolutions('wrong', this)">Incorrect</button>
-          <button class="tab-btn" onclick="filterSolutions('skipped', this)">Unattempted</button>
-        </div>
-        <div id="solutionsList" style="display:flex; flex-direction:column; gap:14px;"></div>
+  <!-- RESULTS VIEW -->
+  <section id="view-results" class="hidden">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
+      <h2 id="results-title">Test Results & Solutions</h2>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn-outline hidden" id="res-back-subj" onclick="backFromResults()">← Back</button>
+        <button class="btn" onclick="showHome()">Back to Home</button>
       </div>
-    </section>
-  </main>
+    </div>
 
-  <script>
-    const SUPABASE_URL = "https://satspcnzbkxayhxamfsu.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_fpsvh9G8w8R28H_veWToNQ_3M0BEF11";
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    <div class="summary-bar" id="summary-bar"></div>
 
-    const TEST_TYPES = [
-      { key: "full_mock", label: "Full Mock Tests" },
-      { key: "sectional", label: "Subject / Sectional" },
-      { key: "chapter", label: "Chapter Tests" },
-      { key: "pyp", label: "Previous Year Papers (PYP)" },
-      { key: "advanced", label: "Advanced Mocks" }
-    ];
+    <div class="analysis-grid">
+      <div class="panel-box" id="cutoff-panel"></div>
+      <div class="panel-box" id="leaderboard-panel">
+        <h3>Live Ranking & Top 5 Leaderboard</h3>
+        <div class="meta">Calculating your rank...</div>
+      </div>
+    </div>
 
-    let lang = "en";
-    let categories = [];
-    let exams = [];
-    let allTests = [];
-    let selectedCategory = "all";
-    let selectedExam = null;
-    let selectedTestType = "full_mock";
+    <h3 style="margin-bottom:10px;">Detailed Solutions</h3>
+    <div class="sol-filters" id="sol-filters"></div>
+    <div id="solutions-list"></div>
+  </section>
+</div>
 
-    // Active test state
-    let activeTest = null;
-    let questions = [];
-    let sections = [];
-    let currentSectionIdx = 0;
-    let currentQIdx = 0;
-    let answers = {};      // { qIdx: optionIdx }
-    let states = {};       // { qIdx: 'not-visited'|'not-answered'|'answered'|'marked'|'answered-marked' }
-    let timerInterval = null;
-    let timeLeftSec = 0;
-    let posMark = 2;
-    let negMark = 0.5;
-    let sectionalTiming = false;
-    let sectionalCutoffs = {};
+<script>
+  const SUPABASE_URL = "https://satspcnzbkxayhxamfsu.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_fpsvh9G8w8R28H_veWToNQ_3M0BEF11";
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    function pick(obj, keys, fb = "") {
-      for (const k of keys) {
-        if (obj && obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== "") return obj[k];
+  // 2026-27 Scaled UPSC Prelims Cut-Off Benchmarks
+  const GS_CUTOFFS = [
+    { label: "Safe Target", pct: 0.50, ref: "100 / 200", isSafe: true },
+    { label: "General / UR", pct: 0.45, ref: "~90 / 200" },
+    { label: "OBC", pct: 0.435, ref: "~87 / 200" },
+    { label: "EWS", pct: 0.42, ref: "~84 / 200" },
+    { label: "SC", pct: 0.39, ref: "~78 / 200" },
+    { label: "ST", pct: 0.375, ref: "~75 / 200" },
+  ];
+  const CSAT_CUTOFFS = [
+    { label: "Safe Target", pct: 0.425, ref: "85 / 200", isSafe: true },
+    { label: "Qualifying (All Categories)", pct: 0.33, ref: "66 / 200" },
+  ];
+
+  // UPSC 2024–2026 Weighted Blueprint for Full Mocks
+  const GS_WEIGHTAGE = [
+    { subjects: ["Indian Polity & Constitution", "Governance, Public Policy & Rights Issues"], pct: 0.15 },
+    { subjects: ["Indian Economy", "Budget, Schemes & Social Development"], pct: 0.15 },
+    { subjects: ["Ancient History", "Medieval History", "Modern History & Indian National Movement", "Art & Culture"], pct: 0.16 },
+    { subjects: ["Physical Geography", "Indian Geography", "World Geography & Mapping", "Demographics & Census"], pct: 0.14 },
+    { subjects: ["Environment, Ecology & Biodiversity", "Climate Change & Disaster Management"], pct: 0.14 },
+    { subjects: ["General Science (Physics, Chemistry, Biology)", "Science & Technology (Space, Defence, Biotech, ICT, AI)"], pct: 0.14 },
+    { subjects: ["International Relations & Global Groupings", "Current Affairs & Places in News", "Reports, Indices & Awards"], pct: 0.12 },
+  ];
+  const CSAT_WEIGHTAGE = [
+    { subjects: ["CSAT - Basic Numeracy (Quant)", "CSAT - Data Interpretation & Sufficiency"], pct: 0.47 },
+    { subjects: ["CSAT - Reading Comprehension"], pct: 0.33 },
+    { subjects: ["CSAT - Logical Reasoning & Analytical Ability", "CSAT - Decision Making & Interpersonal Skills"], pct: 0.20 },
+  ];
+
+  // Month list for Current Affairs (starts Jan 2026)
+  const MONTH_NAMES = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"
+  ];
+  const CA_DEFAULT_MONTHS = MONTH_NAMES.map((m) => `${m} 2026`);
+
+  // Master Standard-Book / Testbook Sequence Chapters
+  const GS_CHAPTERS = {
+    "Ancient History": [
+      "Prehistoric Period (Palaeolithic, Mesolithic, Neolithic, Chalcolithic)",
+      "Indus Valley Civilization (Harappan Culture — Sites, Town Planning, Economy, Decline)",
+      "Early Vedic Period (Rigvedic Society, Polity, Economy & Religion)",
+      "Later Vedic Period (Varna System, Rituals & Kingdoms)",
+      "Jainism & Buddhism (Teachings, Councils, Sects & Spread)",
+      "Other Heterodox Sects (Ajivikas, Charvakas, etc.)",
+      "Mahajanapadas & Rise of Magadha (Haryanka, Shishunaga, Nanda Dynasties)",
+      "Iranian & Macedonian Invasions (Alexander's Invasion)",
+      "Mauryan Empire (Chandragupta, Bindusara, Ashoka, Administration & Edicts)",
+      "Post-Mauryan Period (Shungas, Kanvas, Satavahanas, Indo-Greeks, Shakas, Parthians, Kushanas)",
+      "Sangam Age (Cheras, Cholas, Pandyas — Literature, Polity & Trade)",
+      "Gupta Empire (Rulers, Administration, Society, Science & Golden Age)",
+      "Post-Gupta Period (Harshavardhana, Vakatakas, Chalukyas of Badami, Pallavas)",
+      "Ancient Indian Literature, Science, Technology & Education Centres (Nalanda, Takshashila, Vikramshila)"
+    ],
+    "Medieval History": [
+      "Early Medieval India & Tripartite Struggle (Palas, Pratiharas, Rashtrakutas)",
+      "Chola Empire (Administration, Local Self-Government, Naval Power & Culture)",
+      "Rajput Kingdoms & Regional Polities of North India",
+      "Arab & Turkish Invasions (Mahmud of Ghazni, Muhammad Ghori)",
+      "Delhi Sultanate: Slave (Mamluk) Dynasty",
+      "Delhi Sultanate: Khilji Dynasty (Alauddin Khilji's Reforms)",
+      "Delhi Sultanate: Tughlaq, Sayyid & Lodi Dynasties",
+      "Delhi Sultanate: Administration, Economy, Art & Architecture",
+      "Vijayanagara Empire (Sangama, Saluva, Tuluva, Aravidu & Krishnadevaraya)",
+      "Bahmani Kingdom & Deccan Sultanates",
+      "Regional Kingdoms (Bengal, Gujarat, Malwa, Mewar, Kashmir, Ahoms)",
+      "Bhakti Movement (Nirguna & Saguna Saints, Lingayats, Warkaris)",
+      "Sufi Movement (Chishti, Suhrawardi, Qadiri, Naqshbandi Orders)",
+      "Mughal Empire: Babur, Humayun & Sur Empire (Sher Shah Suri)",
+      "Mughal Empire: Akbar (Administration, Mansabdari, Jagirdari, Religious Policy)",
+      "Mughal Empire: Jahangir, Shah Jahan & Aurangzeb",
+      "Mughal Economy, Society, Literature & Cultural Synthesis",
+      "Maratha Empire (Shivaji, Ashtapradhan, Peshwas & Confederacy)",
+      "Later Mughals & Rise of Autonomous States (Hyderabad, Awadh, Bengal, Mysore, Sikhs)"
+    ],
+    "Modern History & Indian National Movement": [
+      "Sources & Approaches to Modern Indian History",
+      "Decline of the Mughals & 18th-Century India",
+      "Advent of Europeans (Portuguese, Dutch, English, French) & Carnatic Wars",
+      "British Expansion & Consolidation (Bengal, Mysore, Marathas, Punjab, Sindh)",
+      "British Policies (Land Revenue Systems, Drain of Wealth, De-industrialization)",
+      "Civil Uprisings, Peasant & Tribal Movements (Pre-1857)",
+      "Revolt of 1857 (Causes, Centres, Leaders, Suppression & Consequences)",
+      "Socio-Religious Reform Movements (Brahmo Samaj, Arya Samaj, Aligarh, Satyashodhak, etc.)",
+      "Post-1857 Peasant, Tribal & Labour Movements",
+      "Growth of Modern Nationalism & Pre-Congress Political Associations",
+      "Foundation of INC & Moderate Phase (1885–1905)",
+      "Partition of Bengal, Swadeshi Movement & Surat Split (1905–1907)",
+      "Era of Revolutionary Extremism (Phase I: 1907–1917) & Ghadar Movement",
+      "First World War, Home Rule League & Lucknow Pact (1914–1918)",
+      "Emergence of Gandhi (Champaran, Ahmedabad, Kheda) & Rowlatt Satyagraha",
+      "Non-Cooperation & Khilafat Movements (1919–1922)",
+      "Swarajists, No-Changers & Revolutionary Activities (Phase II: HSRA, Chittagong)",
+      "Simon Commission, Nehru Report & Lahore Session (Purna Swaraj)",
+      "Civil Disobedience Movement, Dandi March & Round Table Conferences (1930–1934)",
+      "Communal Award, Poona Pact & Congress Rule in Provinces (1935–1939)",
+      "Second World War, August Offer, Cripps Mission & Quit India Movement (1939–1942)",
+      "Subhas Chandra Bose, Indian National Army (INA) & Royal Indian Navy Mutiny",
+      "Constitutional Negotiations (Wavell Plan, Cabinet Mission, Mountbatten Plan)",
+      "Independence, Partition & Integration of Princely States (1947)",
+      "Constitutional Developments & Acts (Regulating Act 1773 to Indian Independence Act 1947)",
+      "Governor-Generals & Viceroys of India",
+      "Development of Education, Press & Civil Services under British Rule"
+    ],
+    "Art & Culture": [
+      "Indian Architecture: Indus Valley & Mauryan Period",
+      "Rock-Cut Caves (Ajanta, Ellora, Elephanta, Barabar, Karle, Bhaja)",
+      "Temple Architecture (Nagara, Dravida, Vesara, Hoyasala, Vijayanagara, Nayaka)",
+      "Indo-Islamic, Delhi Sultanate & Mughal Architecture",
+      "Colonial & Modern Indian Architecture",
+      "Indian Sculptures & Iconography (Gandhara, Mathura, Amaravati Schools)",
+      "Indian Paintings: Prehistoric & Mural Traditions",
+      "Indian Paintings: Miniature Traditions (Pala, Mughal, Rajput, Pahari, Deccani, Folk)",
+      "Classical Dances of India",
+      "Folk Dances, Tribal Dances & Martial Arts of India",
+      "Indian Music: Hindustani & Carnatic Classical Traditions, Instruments & Gharana System",
+      "Indian Theatre, Puppetry & Circus Traditions",
+      "Indian Languages, Classical Languages & Scripts",
+      "Indian Literature (Vedic, Sangam, Buddhist, Jain, Sanskrit, Bhakti, Regional)",
+      "Indian Philosophy (Orthodox & Heterodox Schools)",
+      "Indian Handicrafts, Textiles & Pottery",
+      "Fairs, Festivals, Calendars & Coinage of India",
+      "Bhakti, Sufi, Buddhist & Jain Heritage Sites & UNESCO World Heritage Sites"
+    ],
+    "Indian Polity & Constitution": [
+      "Historical Background & Constitutional Acts",
+      "Making of the Constitution & Constituent Assembly",
+      "Salient Features of the Constitution",
+      "Preamble of the Constitution",
+      "Union & Its Territory (Articles 1–4)",
+      "Citizenship (Articles 5–11, CAA, NRC)",
+      "Fundamental Rights (Articles 12–35 & Writs)",
+      "Directive Principles of State Policy (DPSP — Articles 36–51)",
+      "Fundamental Duties (Article 51A)",
+      "Amendment of the Constitution & Basic Structure Doctrine",
+      "Parliamentary System & Presidential System",
+      "Federal System (Unitary vs Federal Features)",
+      "Centre-State Relations (Legislative, Administrative & Financial)",
+      "Inter-State Relations (Water Disputes, Inter-State Council, Zonal Councils)",
+      "Emergency Provisions (Articles 352, 356, 360)",
+      "President & Vice-President of India",
+      "Prime Minister & Central Council of Ministers",
+      "Cabinet Committees",
+      "Parliament: Composition, Qualifications, Disqualifications & Sessions",
+      "Parliament: Legislative Procedure, Bills, Motions & Budget",
+      "Parliamentary Committees & Parliamentary Forums",
+      "Governor & Chief Minister",
+      "State Council of Ministers & State Legislature",
+      "Supreme Court, Collegium, Judicial Review & Judicial Activism",
+      "High Courts, Subordinate Courts, PIL & Lok Adalats",
+      "Tribunals (Articles 323A & 323B)",
+      "Special Provisions for Some States (Article 371 Series)",
+      "Panchayati Raj Institutions (73rd Constitutional Amendment & PESA)",
+      "Municipalities (74th Constitutional Amendment)",
+      "Union Territories, Scheduled Areas & Tribal Areas (5th & 6th Schedules)",
+      "Constitutional Bodies (EC, UPSC, Finance Commission, GST Council, NCSC, NCST, NCBC, CAG, AG)",
+      "Non-Constitutional & Statutory Bodies (NITI Aayog, NHRC, CIC, CVC, Lokpal, CBI, NIA)",
+      "Official Language, Elections, Electoral Reforms & Anti-Defection Law (10th Schedule)",
+      "Political Parties, Cooperative Societies & Constitutional Schedules/Articles"
+    ],
+    "Governance, Public Policy & Rights Issues": [
+      "Good Governance, Minimum Government & Maximum Governance",
+      "E-Governance Models, Digital Public Infrastructure & Initiatives",
+      "Citizen's Charters, Sevottam Model & Social Audit",
+      "Right to Information (RTI), Whistleblowers Protection & Accountability",
+      "Civil Services Role, Reforms & Code of Conduct",
+      "Statutory, Regulatory & Quasi-Judicial Bodies",
+      "Welfare Schemes for Vulnerable Sections (SC/ST/OBC/Minorities/PwD/Elderly)",
+      "Women & Child Rights, Statutory Commissions & Legal Protections",
+      "Pressure Groups, NGOs, Self-Help Groups (SHGs) & Civil Society",
+      "Public Policy Formulation, Implementation & Monitoring"
+    ],
+    "International Relations & Global Groupings": [
+      "Principles of Indian Foreign Policy (Non-Alignment, Strategic Autonomy, Panchsheel)",
+      "India & Its Neighbourhood (Pakistan, China, Nepal, Bhutan, Bangladesh, Sri Lanka, Maldives, Myanmar, Afghanistan)",
+      "Neighbourhood First, Act East, SAGAR & Indo-Pacific Policy",
+      "India's Bilateral Relations with Major Powers (USA, Russia, EU, UK, France, Japan, Australia)",
+      "India & West Asia, Central Asia, Africa & Latin America",
+      "United Nations (Structure, UNSC Reforms, Peacekeeping, Specialized Agencies)",
+      "Global Financial & Economic Institutions (IMF, World Bank, WTO, ADB, AIIB, NDB)",
+      "Regional & Multilateral Groupings (BRICS, SCO, QUAD, G20, G7, ASEAN, BIMSTEC, SAARC, EU, AU, I2U2)",
+      "International Treaties, Conventions, Disarmament & Export Control Regimes",
+      "Indian Diaspora, Soft Power & Global Summits"
+    ],
+    "Physical Geography": [
+      "Origin & Evolution of the Earth, Solar System & Geological Time Scale",
+      "Interior of the Earth & Seismic Waves",
+      "Continental Drift, Sea Floor Spreading & Plate Tectonics",
+      "Earthquakes, Volcanoes & Tsunami Mechanisms",
+      "Rocks, Minerals & Rock Cycle",
+      "Geomorphic Processes (Endogenic & Exogenic Forces, Weathering, Erosion)",
+      "Landforms (Fluvial, Glacial, Aeolian, Karst, Coastal)",
+      "Atmosphere: Composition, Structure & Vertical Distribution",
+      "Solar Radiation, Heat Budget, Temperature & Inversion",
+      "Atmospheric Pressure Belts, Planetary, Seasonal & Local Winds",
+      "Air Masses, Fronts, Tropical & Temperate Cyclones, Jet Streams",
+      "Humidity, Condensation, Fog, Clouds & Types of Precipitation",
+      "World Climatic Regions (Equatorial, Monsoon, Savanna, Desert, Mediterranean, Steppe, Tundra)",
+      "Oceanography: Ocean Floor Relief & Bottom Topography",
+      "Ocean Temperature, Salinity & Density",
+      "Ocean Currents, Waves, Tides & Coral Reef Formation"
+    ],
+    "Indian Geography": [
+      "India: Location, Size, Latitudinal/Longitudinal Extent & Borders",
+      "Geological Structure of India",
+      "Physiographic Division: Northern & North-Eastern Mountains (Himalayas)",
+      "Physiographic Division: Northern Plains & Indian Desert (Thar)",
+      "Physiographic Division: Peninsular Plateau (Deccan, Central Highlands, Western/Eastern Ghats)",
+      "Physiographic Division: Coastal Plains & Islands (Andaman-Nicobar, Lakshadweep)",
+      "Indian Drainage System: Himalayan Rivers (Indus, Ganga, Brahmaputra)",
+      "Indian Drainage System: Peninsular Rivers (East-Flowing & West-Flowing)",
+      "Lakes, Waterfalls & Inter-Linking of Rivers",
+      "Indian Climate, Mechanism of Monsoon, El Niño, La Niña, IOD & Western Disturbances",
+      "Natural Vegetation, Forest Types & Forest Survey Data",
+      "Soils of India & Conservation",
+      "Mineral & Energy Resources (Metallic, Non-Metallic, Coal, Oil, Gas, Renewables)",
+      "Agriculture (Kharif/Rabi/Zaid, Major Crops, Green Revolution, Irrigation)",
+      "Major Industries, Industrial Corridors & Manufacturing Hubs",
+      "Transport (Railways, Highways, Waterways, Ports, Aviation) & Pipelines"
+    ],
+    "World Geography & Mapping": [
+      "Latitudes, Longitudes, Earth's Rotation/Revolution, Seasons & Time Zones",
+      "Continents: Major Mountain Ranges, Plateaus, Plains & Deserts",
+      "Major Rivers, Lakes, Inland Seas & Watersheds of the World",
+      "Important Straits, Canals, Gulfs, Bays & Maritime Chokepoints",
+      "Major Seas (Mediterranean, Black, Red, Caspian, South China, etc.) & Bordering Countries",
+      "Important Islands, Archipelagos, Peninsulas & Volcanoes in News",
+      "World Mineral, Agricultural & Industrial Regions",
+      "International Boundaries, Conflict Zones & Places in News"
+    ],
+    "Indian Economy": [
+      "Basic Economic Concepts (Demand, Supply, Elasticity, Market Structures)",
+      "National Income Accounting (GDP, GNP, NDP, NNP, GVA, Base Year, Deflator)",
+      "Economic Growth vs Economic Development, Inclusive Growth & HDI",
+      "Planning in India (Five-Year Plans, Planning Commission to NITI Aayog)",
+      "Money Supply, Liquidity Aggregates (M0–M4) & Money Multiplier",
+      "Banking System in India (SCBs, RRBs, Co-op, Payments Banks, NBFCs)",
+      "Reserve Bank of India (Monetary Policy, MPC, Repo, CRR, SLR, OMO, SDF)",
+      "Banking Reforms, NPAs, Basel Norms & Insolvency and Bankruptcy Code (IBC)",
+      "Inflation, Deflation, Stagflation & Price Indices (CPI, WPI, GDP Deflator)",
+      "Government Budgeting (Revenue vs Capital, Fiscal/Revenue/Primary Deficits)",
+      "Fiscal Policy, FRBM Act & Fiscal Federalism (Finance Commission Grants)",
+      "Taxation System (Direct vs Indirect, Income Tax, Corporate Tax, GST, Cess/Surcharge)",
+      "Financial Markets (Money vs Capital Market, Bonds, G-Secs, T-Bills, Stocks, Derivatives)",
+      "Market Regulators (SEBI, IRDAI, PFRDA) & Insurance/Pension Sector",
+      "External Sector: Balance of Payments (Current vs Capital Account)",
+      "Exchange Rate Regimes (NEER, REER, Depreciation vs Devaluation) & Forex Reserves",
+      "Foreign Investment (FDI vs FPI), External Debt & International Trade Policy",
+      "WTO Agreements (AoA, Amber/Green/Blue Box Subsidies, TRIPS, TRIMS) & FTAs",
+      "Indian Agriculture (MSP, CACP, PDS, Buffer Stocks, Land Reforms, Credit, Insurance)",
+      "Industry, MSMEs, Infrastructure, PPP Models & Disinvestment"
+    ],
+    "Budget, Schemes & Social Development": [
+      "Union Budget Highlights (Allocations, Capex, Major Announcements)",
+      "Economic Survey Key Themes & Macroeconomic Projections",
+      "Poverty Estimation (Tendulkar, Rangarajan, Multidimensional Poverty Index)",
+      "Unemployment, Labour Force Indicators (PLFS) & Labour Codes",
+      "Health & Nutrition Schemes (Ayushman Bharat, NHM, POSHAN Abhiyaan)",
+      "Education & Skill Development (NEP 2020, Samagra Shiksha, PMKVY)",
+      "Rural Development & Livelihood Schemes (MGNREGA, PMGSY, PMAY-G, NRLM)",
+      "Urban Development Missions (Smart Cities, AMRUT, Swachh Bharat, PMAY-U)",
+      "Financial Inclusion & Social Security (Jan Dhan, PM-KISAN, Atal Pension, Mudra, SVANidhi)",
+      "Women, Child & Tribal Welfare Missions (Beti Bachao, Mission Shakti, PM-JANMAN)"
+    ],
+    "Demographics & Census": [
+      "Census of India: History, Methodology & Population Size/Growth",
+      "Population Density, Distribution & State-wise Rankings",
+      "Sex Ratio, Child Sex Ratio & Fertility Rate (TFR — NFHS Data)",
+      "Literacy Rate & Educational Attainment Indicators",
+      "Age Structure, Dependency Ratio & Demographic Dividend",
+      "Rural-Urban Composition, Urbanization Trends & Megacities",
+      "Migration Patterns (Internal & International)",
+      "Scheduled Castes, Scheduled Tribes, PVTGs & Linguistic/Religious Demographics"
+    ],
+    "Environment, Ecology & Biodiversity": [
+      "Ecology: Levels of Organization, Habitat, Niche & Ecotone",
+      "Ecosystems: Functions, Energy Flow, Trophic Levels, Food Chains & Food Webs",
+      "Ecological Pyramids, Biomagnification & Bioaccumulation",
+      "Biogeochemical Cycles (Carbon, Nitrogen, Phosphorus, Sulphur, Water)",
+      "Ecological Succession (Primary & Secondary) & Biomes",
+      "Terrestrial Ecosystems (Forests, Grasslands, Deserts, Tundra)",
+      "Aquatic Ecosystems (Lakes, Estuaries, Wetlands, Mangroves, Coral Reefs)",
+      "Biodiversity: Levels, Measurement & Loss",
+      "Biodiversity Hotspots, Hope Spots & Megadiverse Countries",
+      "Conservation Strategies: In-Situ vs Ex-Situ",
+      "Protected Area Network (National Parks, WLS, Reserves, Biosphere Reserves)",
+      "Tiger Reserves, Elephant Reserves, Ramsar Sites & Eco-Sensitive Zones",
+      "Species Classification (IUCN Red List), Endemic, Keystone, Indicator & Invasive Species",
+      "Flagship Conservation Projects (Tiger, Elephant, Lion, Cheetah, Snow Leopard, Crocodile, Dolphin)",
+      "Environmental Pollution (Air, AQI, Water, Soil, Thermal, Noise, Radiation)",
+      "Waste Management (Solid, Biomedical, Plastic, E-Waste, Hazardous Waste Rules)",
+      "Environmental Laws & Acts (WPA 1972, Water 1974, FCA 1980, Air 1981, EPA 1986, BDA 2002, FRA 2006)",
+      "Environmental Governance & Institutions (EIA, NGT, CPCB, CAMPA, NBA, WCCB)",
+      "International Environmental Conventions (CBD, Cartagena, Nagoya, CITES, CMS, Ramsar, Basel, Rotterdam, Stockholm, Minamata)"
+    ],
+    "Climate Change & Disaster Management": [
+      "Greenhouse Gases, Greenhouse Effect, GWP & Radiative Forcing",
+      "Impact of Climate Change (Glacier Retreat, Sea-Level Rise, Ocean Acidification, Extreme Weather)",
+      "Ozone Depletion & Treaties (Vienna Convention, Montreal Protocol, Kigali Amendment)",
+      "UNFCCC, Kyoto Protocol, Paris Agreement & Major COP Summits",
+      "Carbon Pricing, Carbon Markets, Green Credits, Net Zero & Climate Finance",
+      "India's Climate Actions (NAPCC 8 Missions, NDCs, Panchamrit, LiFE Mission)",
+      "Renewable Energy, Green Hydrogen, Biofuels & Energy Transition",
+      "Disaster Management (NDMA Act 2005, NDMA/SDMA/DDMA, NDRF, Sendai Framework)"
+    ],
+    "General Science (Physics, Chemistry, Biology)": [
+      "Physics: Units, Motion, Force, Work, Energy & Power",
+      "Physics: Gravitation, Pressure, Surface Tension & Fluid Mechanics",
+      "Physics: Light (Reflection, Refraction, Dispersion, TIR, Optical Instruments)",
+      "Physics: Sound Waves, Echo, Resonance & Doppler Effect",
+      "Physics: Heat, Thermodynamics, Electricity & Magnetism",
+      "Chemistry: Atomic Structure, Periodic Table & Chemical Bonding",
+      "Chemistry: Acids, Bases, Salts, pH Scale & Chemical Reactions",
+      "Chemistry: Metals, Non-Metals, Alloys & Metallurgy",
+      "Chemistry: Carbon Compounds, Polymers, Plastics, Soaps, Detergents & Everyday Chemistry",
+      "Biology: Cell Structure, Organelles & Cell Division",
+      "Biology: Biomolecules, Genetics, DNA/RNA & Evolution",
+      "Biology: Human Systems (Digestive, Respiratory, Circulatory, Nervous, Endocrine, Excretory, Immune)",
+      "Biology: Nutrition, Vitamins, Minerals & Deficiency Diseases",
+      "Biology: Plant Biology (Botany, Photosynthesis, Plant Hormones, Tissues)",
+      "Biology: Human Diseases (Viral, Bacterial, Protozoan, Fungal, Genetic & Vaccines)"
+    ],
+    "Science & Technology (Space, Defence, Biotech, ICT, AI)": [
+      "Space Technology: Orbits (LEO, MEO, GEO, SSO, Lagrange Points) & Launch Vehicles",
+      "Space Missions: ISRO (Chandrayaan, Aditya-L1, Gaganyaan, Mangalyaan, NavIC) & Global Agencies",
+      "Defence Technology: Missiles, Submarines, Aircraft & Drones",
+      "Biotechnology: Genetic Engineering, CRISPR-Cas9, Recombinant DNA & Gene Therapy",
+      "Biotechnology: GM Crops, Stem Cells, Cloning, Biofuels & mRNA/DNA Vaccines",
+      "Information & Communication Tech: 5G/6G, IoT, Li-Fi, Wi-Fi 7, RFID & NFC",
+      "Emerging Tech: Artificial Intelligence (AI), Machine Learning, Deepfakes & Generative AI",
+      "Computing & Security: Quantum Computing, Supercomputers, Blockchain, Web 3.0 & Cybersecurity",
+      "Nuclear Technology: Fission, Fusion, India's 3-Stage Nuclear Programme & Reactors",
+      "Nanotechnology, Robotics & Intellectual Property Rights (Patents, GI Tags, Trademarks)"
+    ],
+    "Current Affairs & Places in News": [
+      "National Events, Constitutional/Legal Developments & Landmark Bills",
+      "Government Policies, Missions & New Initiatives",
+      "International Conflicts, Peace Deals & Diplomatic Events",
+      "Important Places, Borders, Straits & Regions in News",
+      "Science, Space, Health & Environment News",
+      "Economy, Trade, Banking & Corporate News",
+      "Joint Military Exercises, Defence Deals & Security News",
+      "Sports Tournaments, Records & Major Summits"
+    ],
+    "Reports, Indices & Awards": [
+      "Global Socio-Economic Indices (HDI, GHI, GPI, Happiness, Gender Gap, Press Freedom)",
+      "Global Economic & Innovation Indices (GII, Logistics Performance, WEF Reports)",
+      "Global Environment & Climate Indices (CCPI, EPI, Living Planet Report)",
+      "Indian Government Reports & Surveys (ISFR, NFHS, ASER, NCRB, MPI, Swachh Survekshan)",
+      "National & International Awards (Nobel, Bharat Ratna, Padma, Booker, Pulitzer, Ramon Magsaysay)",
+      "Important Days, Themes, Books & Authors in News"
+    ]
+  };
+
+  const CSAT_CHAPTERS = {
+    "CSAT - Reading Comprehension": [
+      "Main Idea, Central Theme & Best Title",
+      "Logical Inference, Deduction & Implication",
+      "Crucial Assumptions & Valid Corollaries",
+      "Message, Crux & Author's Purpose",
+      "Tone, Attitude & Style of the Passage",
+      "Strengthening & Weakening Arguments",
+      "Evaluating Statements Based on Passage Facts"
+    ],
+    "CSAT - Logical Reasoning & Analytical Ability": [
+      "Syllogisms & Venn Diagrams",
+      "Blood Relations & Family Tree Puzzles",
+      "Seating Arrangement (Linear, Circular & Multi-Variable)",
+      "Direction Sense, Angles & Shadow Problems",
+      "Coding-Decoding & Letter/Number Shifting",
+      "Number Series, Letter Series & Missing Characters",
+      "Clocks (Angles, Coincidence, Gain/Loss)",
+      "Calendars (Odd Days, Leap Years, Day Calculation)",
+      "Ranking, Order & Comparison",
+      "Mathematical Operations & Inequalities",
+      "Cubes, Dice & Visual/Non-Verbal Reasoning",
+      "Logical Puzzles & Grid Arrangement",
+      "Statement, Assumptions, Conclusions & Course of Action"
+    ],
+    "CSAT - Basic Numeracy (Quant)": [
+      "Number System (Types of Numbers, Unit Digit, Trailing Zeroes)",
+      "Divisibility Rules, Factors & Remainder Theorem",
+      "HCF, LCM & Fractions/Decimals",
+      "Simplification, Surds, Indices & BODMAS",
+      "Percentage & Population/Successive Change",
+      "Profit, Loss, Discount & Marked Price",
+      "Simple Interest & Compound Interest",
+      "Ratio, Proportion & Partnership",
+      "Mixture & Alligation",
+      "Average & Age Problems",
+      "Time, Work & Wages",
+      "Pipes & Cisterns",
+      "Time, Speed, Distance & Relative Speed",
+      "Problems on Trains, Boats & Streams",
+      "Arithmetic & Geometric Progressions (AP/GP)",
+      "Linear & Quadratic Equations",
+      "Permutation, Combination & Fundamental Counting Principle",
+      "Probability",
+      "Set Theory (2-Set & 3-Set Venn Diagrams)",
+      "Mensuration (2D Areas/Perimeters & 3D Volumes/Surface Areas)"
+    ],
+    "CSAT - Data Interpretation & Sufficiency": [
+      "Data Tables & Comparative Analysis",
+      "Bar Graphs (Simple, Stacked & Clustered)",
+      "Line Charts & Trend Analysis",
+      "Pie Charts (Degree & Percentage Based)",
+      "Caselets & Mixed Graphs",
+      "Data Sufficiency (2-Statement & 3-Statement Evaluation)"
+    ],
+    "CSAT - Decision Making & Interpersonal Skills": [
+      "Administrative & Ethical Decision Making",
+      "Conflict Resolution & Crisis Management",
+      "Communication Barriers & Interpersonal Skills"
+    ]
+  };
+
+  let activeExam = "gs"; // "gs" | "csat" | "ca"
+  let activeSection = "chapters";
+  let activeSubject = null;
+  let allQuestions = { gs: [], csat: [] };
+  let currentTest = [];
+  let currentTestTitle = "";
+  let currentAttemptNo = 1;
+  let returnView = "home";
+  let currentIndex = 0;
+  let userAnswers = {};
+  let reviewMarks = {};
+  let visited = {};
+  let timerInterval = null;
+  let totalDuration = 0;
+  let secondsLeft = 0;
+  let posMark = 2;
+  let negMark = 0.66;
+
+  // Attempt History (localStorage)
+  const HISTORY_KEY = "sf_attempt_history_v1";
+  function getHistory() {
+    try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || "{}"); }
+    catch { return {}; }
+  }
+  function getAttemptInfo(exam, title) {
+    const key = `${exam}|||${title}`;
+    return getHistory()[key] || { count: 0, lastScore: null, maxScore: null };
+  }
+  function recordAttempt(exam, title, score, maxScore) {
+    const all = getHistory();
+    const key = `${exam}|||${title}`;
+    const prev = all[key] || { count: 0 };
+    const nextCount = prev.count + 1;
+    all[key] = { count: nextCount, lastScore: score, maxScore };
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(all));
+    return nextCount;
+  }
+
+  const nameInput = document.getElementById("student-name");
+  nameInput.value = localStorage.getItem("sf_student_name") || "";
+  nameInput.addEventListener("input", () => {
+    localStorage.setItem("sf_student_name", nameInput.value.trim());
+  });
+
+  function cleanText(str) {
+    if (!str) return "";
+    return String(str).replace(/\r/g, "").replace(/\n(?!\s*(\d+\.|[•\-]|Statement|List|Codes?|Which|How many))/g, " ").replace(/  +/g, " ").trim();
+  }
+
+  function parseOptions(raw) {
+    if (!raw) return {};
+    let obj = raw;
+    if (typeof raw === "string") {
+      try { obj = JSON.parse(raw); } catch { return {}; }
+    }
+    if (typeof obj !== "object" || Array.isArray(obj)) return {};
+    return {
+      A: obj.A || obj.a || "",
+      B: obj.B || obj.b || "",
+      C: obj.C || obj.c || "",
+      D: obj.D || obj.d || "",
+    };
+  }
+
+  function hasValidOptions(q) {
+    const opts = parseOptions(q.options);
+    return Boolean(opts.A && opts.B && opts.C && opts.D);
+  }
+
+  function normTokens(str) {
+    return String(str || "")
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, " ")
+      .split(/\s+/)
+      .filter((w) => w.length > 2 && !["and", "the", "for", "with", "indian", "india", "general", "system", "policy", "other", "period", "age"].includes(w));
+  }
+
+  function stripParens(s) {
+    return String(s || "").replace(/\([^)]*\)/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
+  }
+
+  // Strict chapter matcher:
+  // 1) exact full name -> 2) main title only (ignores parentheses) -> 3) token overlap on main title -> 4) full text fallback
+  function mapQuestionsToStandardChapters(subj, qs, standardChapters) {
+    const buckets = {};
+    standardChapters.forEach((ch) => (buckets[ch] = []));
+    const otherQs = [];
+
+    qs.forEach((q) => {
+      const rawCh = (q.chapter || "").trim();
+      const rawLower = rawCh.toLowerCase();
+      if (!rawCh || rawLower === "general" || rawLower === "general / mixed" || rawLower === "miscellaneous") {
+        otherQs.push(q);
+        return;
       }
-      return fb;
-    }
 
-    function showView(id) {
-      ["homeView", "examHubView", "instructionsView", "examHallView", "resultView", "solutionsView"]
-        .forEach(v => document.getElementById(v).classList.toggle("hidden", v !== id));
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
+      // 1. Exact full chapter name match
+      let matched = standardChapters.find((std) => std.toLowerCase() === rawLower);
 
-    function setLang(l) {
-      lang = l;
-      document.getElementById("langEn").classList.toggle("active", l === "en");
-      document.getElementById("langHi").classList.toggle("active", l === "hi");
-      if (!document.getElementById("examHallView").classList.contains("hidden")) renderQuestion();
-      if (!document.getElementById("solutionsView").classList.contains("hidden")) renderSolutions("all");
-    }
-
-    function detectTestType(t) {
-      if (t.test_type && TEST_TYPES.some(x => x.key === t.test_type)) return t.test_type;
-      const title = pick(t, ["title", "test_title", "name"], "").toLowerCase();
-      if (title.includes("pyp") || title.includes("previous") || title.includes("shift")) return "pyp";
-      if (title.includes("chapter")) return "chapter";
-      if (title.includes("sectional") || title.includes("subject")) return "sectional";
-      if (title.includes("advanced") || title.includes("live")) return "advanced";
-      return "full_mock";
-    }
-
-    async function init() {
-      const status = document.getElementById("homeStatus");
-      try {
-        const [cRes, eRes, tRes] = await Promise.all([
-          db.from("exam_categories").select("*"),
-          db.from("exams").select("*"),
-          db.from("test_series").select("*").order("created_at", { ascending: false })
-        ]);
-        if (eRes.error) throw eRes.error;
-        categories = cRes.data || [];
-        exams = eRes.data || [];
-        allTests = tRes.data || [];
-        renderCategoryChips();
-        renderExamsGrid();
-        status.classList.add("hidden");
-      } catch (err) {
-        status.textContent = "Failed to load data: " + (err.message || err);
+      // 2. Match against MAIN chapter title ONLY (prevents "Literature" matching "Sangam Age (... — Literature)")
+      if (!matched) {
+        matched = standardChapters.find((std) => {
+          const mainTitle = stripParens(std);
+          return mainTitle === rawLower || mainTitle.includes(rawLower) || rawLower.includes(mainTitle);
+        });
       }
-    }
 
-    function renderCategoryChips() {
-      const box = document.getElementById("categoryChips");
-      let html = `<button class="chip ${selectedCategory === 'all' ? 'active' : ''}" onclick="selectCategory('all')">All Categories (${exams.length})</button>`;
-      html += categories.map(c => {
-        const name = pick(c, ["name", "category_name", "title"], "Category");
-        const count = exams.filter(e => String(e.category_id) === String(c.id)).length;
-        return `<button class="chip ${String(selectedCategory) === String(c.id) ? 'active' : ''}" onclick="selectCategory('${c.id}')">${name} (${count})</button>`;
-      }).join("");
-      box.innerHTML = html;
-    }
+      // 3. Best token overlap against MAIN titles first
+      if (!matched) {
+        const qTokens = normTokens(rawCh);
+        let bestScore = 0;
+        standardChapters.forEach((std) => {
+          const mainTokens = normTokens(stripParens(std));
+          const overlap = qTokens.filter((t) => mainTokens.includes(t)).length;
+          if (overlap > bestScore) {
+            bestScore = overlap;
+            matched = std;
+          }
+        });
+        // 4. Fallback: full chapter string only if main titles had 0 overlap
+        if (!matched) {
+          standardChapters.forEach((std) => {
+            const fullTokens = normTokens(std);
+            const overlap = qTokens.filter((t) => fullTokens.includes(t)).length;
+            if (overlap > bestScore) {
+              bestScore = overlap;
+              matched = std;
+            }
+          });
+        }
+      }
 
-    function selectCategory(catId) {
-      selectedCategory = catId;
-      renderCategoryChips();
-      renderExamsGrid();
-    }
+      if (matched) buckets[matched].push(q);
+      else otherQs.push(q);
+    });
 
-    function renderExamsGrid() {
-      const q = document.getElementById("examSearch").value.trim().toLowerCase();
-      const filtered = exams.filter(e => {
-        if (selectedCategory !== "all" && String(e.category_id) !== String(selectedCategory)) return false;
-        const name = pick(e, ["name", "exam_name", "title"], "").toLowerCase();
-        if (q && !name.includes(q)) return false;
-        return true;
+    return { buckets, otherQs };
+  }
+
+  // Extract "January 2026" style label from source_file / chapter / exam
+  function detectMonthYear(q) {
+    const hay = `${q.source_file || ""} ${q.chapter || ""} ${q.exam || ""}`.toLowerCase();
+    let foundMonth = null;
+    for (const m of MONTH_NAMES) {
+      const ml = m.toLowerCase();
+      const short = ml.slice(0, 3);
+      const regex = new RegExp(`\\b(${ml}|${short})\\b`, "i");
+      if (regex.test(hay)) { foundMonth = m; break; }
+    }
+    const yearMatch = hay.match(/\b(202[6-9]|203\d)\b/);
+    const year = yearMatch ? yearMatch[1] : (q.year && Number(q.year) >= 2026 ? String(q.year) : "2026");
+    if (foundMonth) return `${foundMonth} ${year}`;
+    return null;
+  }
+
+  function buildWeightedMock(pool, targetCount, weightage, seedIndex) {
+    const picked = [];
+    const usedIds = new Set();
+    const len = Math.max(1, pool.length);
+    const shift = (seedIndex * 17) % len;
+    const rotated = [...pool.slice(shift), ...pool.slice(0, shift)];
+
+    weightage.forEach((group) => {
+      const want = Math.max(1, Math.round(targetCount * group.pct));
+      const groupQs = rotated.filter((q) => group.subjects.includes(q.subject) && !usedIds.has(q.id));
+      groupQs.slice(0, want).forEach((q) => {
+        picked.push(q);
+        usedIds.add(q.id);
       });
-      const grid = document.getElementById("examsGrid");
-      if (!filtered.length) {
-        grid.innerHTML = `<div class="status" style="grid-column:1/-1;">No exams match your filter.</div>`;
-        return;
+    });
+
+    if (picked.length < targetCount) {
+      for (const q of rotated) {
+        if (picked.length >= targetCount) break;
+        if (!usedIds.has(q.id)) {
+          picked.push(q);
+          usedIds.add(q.id);
+        }
       }
-      grid.innerHTML = filtered.map(e => {
-        const name = pick(e, ["name", "exam_name", "title"], "Exam");
-        const cat = categories.find(c => String(c.id) === String(e.category_id));
-        const catName = cat ? pick(cat, ["name", "category_name", "title"], "") : "";
-        const testCount = allTests.filter(t => String(t.exam_id) === String(e.id)).length;
-        return `
-          <div class="card exam-card" onclick="openExamHub('${e.id}')">
-            <div>
-              <div class="badge-row">
-                ${catName ? `<span class="badge">${catName}</span>` : ""}
-                <span class="badge ${testCount ? 'green' : ''}">${testCount} Tests</span>
-              </div>
-              <div class="card-title">${name}</div>
-              <div class="card-meta">Full Mocks • Sectional • Chapter • PYP • Advanced</div>
-            </div>
-            <button class="btn sm">Explore Tests →</button>
-          </div>
-        `;
-      }).join("");
     }
+    return shuffle(picked).slice(0, targetCount);
+  }
 
-    function openExamHub(examId) {
-      selectedExam = exams.find(e => String(e.id) === String(examId));
-      if (!selectedExam) return;
-      const cat = categories.find(c => String(c.id) === String(selectedExam.category_id));
-      document.getElementById("hubCategory").textContent = cat ? pick(cat, ["name", "category_name"], "") : "Exam";
-      document.getElementById("hubExamName").textContent = pick(selectedExam, ["name", "exam_name", "title"], "Exam");
-      renderExamHubTabs();
-      renderExamTests();
-      showView("examHubView");
-    }
+  function buildSubjectBalancedMock(buckets, otherQs, targetCount, seedIndex) {
+    const chapterArrays = Object.values(buckets).filter((arr) => arr.length > 0);
+    if (otherQs.length > 0) chapterArrays.push(otherQs);
+    if (chapterArrays.length === 0) return [];
 
-    function renderExamHubTabs() {
-      const examTests = allTests.filter(t => String(t.exam_id) === String(selectedExam.id));
-      document.getElementById("testTypeTabs").innerHTML = TEST_TYPES.map(tt => {
-        const count = examTests.filter(t => detectTestType(t) === tt.key).length;
-        return `<button class="tab-btn ${selectedTestType === tt.key ? 'active' : ''}" onclick="switchTestType('${tt.key}')">${tt.label} (${count})</button>`;
-      }).join("");
-    }
+    const rotatedArrays = chapterArrays.map((arr) => {
+      const s = (seedIndex * 3) % arr.length;
+      return [...arr.slice(s), ...arr.slice(0, s)];
+    });
 
-    function switchTestType(key) {
-      selectedTestType = key;
-      renderExamHubTabs();
-      renderExamTests();
-    }
-
-    function renderExamTests() {
-      const grid = document.getElementById("examTestsGrid");
-      const list = allTests.filter(t => String(t.exam_id) === String(selectedExam.id) && detectTestType(t) === selectedTestType);
-      if (!list.length) {
-        grid.innerHTML = `<div class="status" style="grid-column:1/-1;">No <strong>${TEST_TYPES.find(x => x.key === selectedTestType).label}</strong> uploaded for this exam yet. Your bot will populate these automatically.</div>`;
-        return;
-      }
-      grid.innerHTML = list.map(t => {
-        const title = pick(t, ["title", "test_title", "name"], "Mock Test");
-        const dur = t.duration_minutes || 60;
-        const neg = t.negative_mark !== null && t.negative_mark !== undefined ? t.negative_mark : 0.5;
-        const qCount = pick(t, ["total_questions", "question_count"], "");
-        const secTag = t.sectional_timing ? `<span class="badge purple">Sectional Timer</span>` : "";
-        return `
-          <div class="card">
-            <div>
-              <div class="badge-row">
-                <span class="badge ${selectedTestType === 'pyp' ? 'pyp' : ''}">${selectedTestType.replace("_", " ").toUpperCase()}</span>
-                ${secTag}
-                ${t.subject ? `<span class="badge">${t.subject}</span>` : ""}
-              </div>
-              <div class="card-title">${title}</div>
-              <div class="card-meta">${qCount ? `${qCount} Qs • ` : ""}${dur} mins • -${neg} neg. mark</div>
-            </div>
-            <button class="btn" onclick="openInstructions('${t.id}')">Start Test</button>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function openInstructions(testId) {
-      activeTest = allTests.find(t => String(t.id) === String(testId));
-      if (!activeTest) return;
-      const title = pick(activeTest, ["title", "test_title", "name"], "Mock Test");
-      const dur = activeTest.duration_minutes || 60;
-      posMark = Number(activeTest.positive_mark || 2);
-      negMark = Number(activeTest.negative_mark !== undefined && activeTest.negative_mark !== null ? activeTest.negative_mark : 0.5);
-      sectionalTiming = Boolean(activeTest.sectional_timing);
-      sectionalCutoffs = activeTest.sectional_cutoff_json || {};
-
-      document.getElementById("instBadges").innerHTML = `
-        <span class="badge">${detectTestType(activeTest).replace("_", " ").toUpperCase()}</span>
-        ${sectionalTiming ? `<span class="badge purple">Strict Sectional Timing</span>` : `<span class="badge green">Free Section Switching</span>`}
-      `;
-      document.getElementById("instTitle").textContent = title;
-      document.getElementById("instMeta").textContent = `Duration: ${dur} minutes • Marking: +${posMark} for correct, -${negMark} for wrong`;
-      document.getElementById("instRules").innerHTML = `
-        <li>Each question carries <strong>+${posMark} marks</strong> for a correct answer and <strong>-${negMark} marks</strong> for an incorrect answer.</li>
-        <li>${sectionalTiming ? "This exam has <strong>strict sectional timing</strong>. Sections will auto-lock when their timer reaches 00:00." : "You can switch freely between sections at any time before submitting."}</li>
-        <li>Use <strong>Mark for Review & Next</strong> to flag a question; <em>Answered & Marked</em> questions are evaluated in your final score.</li>
-        <li>You can switch between <strong>English</strong> and <strong>हिन्दी</strong> at any moment during the exam.</li>
-      `;
-      document.getElementById("instLang").value = lang;
-      showView("instructionsView");
-    }
-
-    async function beginLiveExam() {
-      setLang(document.getElementById("instLang").value);
-      const { data, error } = await db.from("questions").select("*").eq("test_id", activeTest.id);
-      if (error || !data || !data.length) {
-        alert(error ? "Error loading questions: " + error.message : "No questions found in this test yet.");
-        return;
-      }
-      questions = data;
-      answers = {};
-      states = {};
-      questions.forEach((_, i) => states[i] = "not-visited");
-
-      // Group into sections
-      const map = new Map();
-      questions.forEach((q, idx) => {
-        const sName = pick(q, ["section", "subject", "category"], "General");
-        if (!map.has(sName)) map.set(sName, []);
-        map.get(sName).push(idx);
-      });
-      sections = Array.from(map.entries()).map(([name, qIndices]) => ({ name, qIndices }));
-      currentSectionIdx = 0;
-      currentQIdx = sections[0].qIndices[0];
-      states[currentQIdx] = "not-answered";
-
-      document.getElementById("hallTitle").textContent = pick(activeTest, ["title", "test_title", "name"], "Mock Test");
-      document.getElementById("hallMeta").textContent = `${questions.length} Questions • +${posMark} / -${negMark}`;
-
-      // Timer
-      clearInterval(timerInterval);
-      const totalMins = activeTest.duration_minutes || 60;
-      timeLeftSec = sectionalTiming ? Math.round((totalMins / sections.length) * 60) : totalMins * 60;
-      updateTimerDisplay();
-      timerInterval = setInterval(() => {
-        timeLeftSec--;
-        updateTimerDisplay();
-        if (timeLeftSec <= 0) {
-          if (sectionalTiming && currentSectionIdx < sections.length - 1) {
-            currentSectionIdx++;
-            currentQIdx = sections[currentSectionIdx].qIndices[0];
-            if (states[currentQIdx] === "not-visited") states[currentQIdx] = "not-answered";
-            timeLeftSec = Math.round((totalMins / sections.length) * 60);
-            renderSectionTabs();
-            renderQuestion();
-          } else {
-            finishExam();
+    const picked = [];
+    const usedIds = new Set();
+    let round = 0;
+    let addedInRound = true;
+    while (picked.length < targetCount && addedInRound) {
+      addedInRound = false;
+      for (const arr of rotatedArrays) {
+        if (picked.length >= targetCount) break;
+        if (round < arr.length) {
+          const q = arr[round];
+          if (!usedIds.has(q.id)) {
+            picked.push(q);
+            usedIds.add(q.id);
+            addedInRound = true;
           }
         }
-      }, 1000);
-
-      renderSectionTabs();
-      renderQuestion();
-      showView("examHallView");
-    }
-
-    function updateTimerDisplay() {
-      const m = String(Math.floor(Math.max(0, timeLeftSec) / 60)).padStart(2, "0");
-      const s = String(Math.max(0, timeLeftSec) % 60).padStart(2, "0");
-      document.getElementById("timerDisplay").textContent = `${m}:${s}`;
-    }
-
-    function renderSectionTabs() {
-      document.getElementById("sectionTabs").innerHTML = sections.map((s, idx) => {
-        const locked = sectionalTiming && idx !== currentSectionIdx;
-        return `<button class="tab-btn ${idx === currentSectionIdx ? 'active' : ''}" ${locked ? 'disabled' : ''} onclick="switchSection(${idx})">${s.name} (${s.qIndices.length})</button>`;
-      }).join("");
-    }
-
-    function switchSection(idx) {
-      if (sectionalTiming && idx !== currentSectionIdx) return;
-      currentSectionIdx = idx;
-      currentQIdx = sections[idx].qIndices[0];
-      if (states[currentQIdx] === "not-visited") states[currentQIdx] = "not-answered";
-      renderSectionTabs();
-      renderQuestion();
-    }
-
-    function getQText(q) {
-      return lang === "hi"
-        ? pick(q, ["question_hi", "question_hindi", "question_text_hi", "question_en", "question_text", "question"])
-        : pick(q, ["question_en", "question_english", "question_text_en", "question_text", "question", "question_hi"]);
-    }
-
-    function getOptions(q) {
-      const hi = q.options_hi || q.options_hindi;
-      const en = q.options_en || q.options_english || q.options;
-      const c = lang === "hi" ? (hi || en) : (en || hi);
-      if (Array.isArray(c)) return c;
-      if (typeof c === "string") { try { return JSON.parse(c); } catch (_) { return [c]; } }
-      return [
-        lang === "hi" ? (q.option_a_hi || q.option_a) : (q.option_a_en || q.option_a),
-        lang === "hi" ? (q.option_b_hi || q.option_b) : (q.option_b_en || q.option_b),
-        lang === "hi" ? (q.option_c_hi || q.option_c) : (q.option_c_en || q.option_c),
-        lang === "hi" ? (q.option_d_hi || q.option_d) : (q.option_d_en || q.option_d)
-      ].filter(Boolean);
-    }
-
-    function getCorrectIdx(q) {
-      const raw = pick(q, ["correct_option", "correct_index", "correct_answer", "answer"], 0);
-      if (typeof raw === "number") return raw;
-      const s = String(raw).trim().toUpperCase();
-      if (["A","B","C","D","E"].includes(s)) return s.charCodeAt(0) - 65;
-      const n = parseInt(s, 10);
-      return Number.isNaN(n) ? 0 : n;
-    }
-
-    function getExplanation(q) {
-      return lang === "hi"
-        ? pick(q, ["explanation_hi", "explanation_hindi", "solution_hi", "explanation_en", "explanation", "solution"], "")
-        : pick(q, ["explanation_en", "explanation_english", "solution_en", "explanation", "solution", "explanation_hi"], "");
-    }
-
-    function renderQuestion() {
-      const q = questions[currentQIdx];
-      const sec = sections[currentSectionIdx];
-      const posInSec = sec.qIndices.indexOf(currentQIdx) + 1;
-      document.getElementById("qNumLabel").textContent = `Question ${posInSec} (${sec.name})`;
-      document.getElementById("qMarksBadge").textContent = `+${posMark} / -${negMark}`;
-      document.getElementById("qText").textContent = getQText(q);
-      const opts = getOptions(q);
-      const letters = ["A", "B", "C", "D", "E"];
-      document.getElementById("qOptions").innerHTML = opts.map((o, i) => `
-        <button class="option-btn ${answers[currentQIdx] === i ? 'selected' : ''}" onclick="selectOpt(${i})">
-          <strong>${letters[i] || i+1}.</strong> ${o}
-        </button>
-      `).join("");
-
-      document.getElementById("palSectionLabel").textContent = sec.name;
-      document.getElementById("paletteGrid").innerHTML = sec.qIndices.map((gi, idx) => `
-        <button class="pal-btn ${states[gi]} ${gi === currentQIdx ? 'current' : ''}" onclick="jumpToQ(${gi})">${idx + 1}</button>
-      `).join("");
-    }
-
-    function selectOpt(i) {
-      answers[currentQIdx] = i;
-      states[currentQIdx] = states[currentQIdx].includes("marked") ? "answered-marked" : "answered";
-      renderQuestion();
-    }
-
-    function clearResponse() {
-      delete answers[currentQIdx];
-      states[currentQIdx] = "not-answered";
-      renderQuestion();
-    }
-
-    function markAndNext() {
-      states[currentQIdx] = answers[currentQIdx] !== undefined ? "answered-marked" : "marked";
-      goRelative(1);
-    }
-
-    function saveAndNext() {
-      if (answers[currentQIdx] !== undefined) states[currentQIdx] = "answered";
-      else if (states[currentQIdx] === "not-visited") states[currentQIdx] = "not-answered";
-      goRelative(1);
-    }
-
-    function jumpToQ(gi) {
-      currentQIdx = gi;
-      if (states[gi] === "not-visited") states[gi] = "not-answered";
-      renderQuestion();
-    }
-
-    function goRelative(delta) {
-      const sec = sections[currentSectionIdx];
-      const idx = sec.qIndices.indexOf(currentQIdx) + delta;
-      if (idx >= 0 && idx < sec.qIndices.length) {
-        jumpToQ(sec.qIndices[idx]);
-      } else if (delta > 0 && currentSectionIdx < sections.length - 1 && !sectionalTiming) {
-        switchSection(currentSectionIdx + 1);
       }
+      round++;
+    }
+    return shuffle(picked);
+  }
+
+  async function loadExamData(exam) {
+    const dataKey = exam === "ca" ? "gs" : exam;
+    const table = dataKey === "gs" ? "upsc_gs_questions" : "upsc_csat_questions";
+    document.getElementById("loading-msg").textContent = "Loading live questions from Supabase...";
+    document.getElementById("content-area").innerHTML = "";
+
+    const { data, error } = await sb
+      .from(table)
+      .select("*")
+      .not("correct_answer", "is", null)
+      .not("explanation", "is", null)
+      .not("options", "is", null)
+      .limit(2000);
+
+    if (error) {
+      document.getElementById("loading-msg").textContent = "Error loading: " + error.message;
+      return;
     }
 
-    function confirmSubmit() {
-      if (confirm("Are you sure you want to submit the test?")) finishExam();
+    allQuestions[dataKey] = (data || []).filter(hasValidOptions);
+    renderSection();
+  }
+
+  function switchExam(exam) {
+    activeExam = exam;
+    activeSubject = null;
+    document.getElementById("tab-gs").classList.toggle("active", exam === "gs");
+    document.getElementById("tab-csat").classList.toggle("active", exam === "csat");
+    document.getElementById("tab-ca").classList.toggle("active", exam === "ca");
+    document.getElementById("section-tabs").classList.toggle("hidden", exam === "ca");
+
+    const dataKey = exam === "ca" ? "gs" : exam;
+    if (allQuestions[dataKey].length === 0) {
+      loadExamData(exam);
+    } else {
+      renderSection();
     }
+  }
 
-    function finishExam() {
-      clearInterval(timerInterval);
-      let totalCorrect = 0, totalWrong = 0, totalSkipped = 0;
-      let anyCutoffFailed = false;
-      const hasCutoffs = sectionalCutoffs && Object.keys(sectionalCutoffs).length > 0;
+  function switchSection(sec) {
+    activeSection = sec;
+    ["chapters", "subject-mocks", "pyq", "mocks"].forEach((s) => {
+      document.getElementById("sec-" + s).classList.toggle("active", sec === s);
+    });
+    renderSection();
+  }
 
-      const rows = sections.map(s => {
-        let c = 0, w = 0, sk = 0;
-        s.qIndices.forEach(gi => {
-          if (answers[gi] === undefined) sk++;
-          else if (answers[gi] === getCorrectIdx(questions[gi])) c++;
-          else w++;
-        });
-        totalCorrect += c; totalWrong += w; totalSkipped += sk;
-        const score = Number((c * posMark - w * negMark).toFixed(2));
-        const acc = (c + w) ? Math.round((c / (c + w)) * 100) : 0;
-        const cutoff = sectionalCutoffs[s.name.toLowerCase()];
-        let cutoffHtml = `<span class="card-meta">—</span>`;
-        if (cutoff !== undefined) {
-          const pass = score >= Number(cutoff);
-          if (!pass) anyCutoffFailed = true;
-          cutoffHtml = pass
-            ? `<span class="badge green">Pass (≥${cutoff})</span>`
-            : `<span class="badge red">Fail (<${cutoff})</span>`;
+  function shuffle(arr) {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function formatDuration(sec) {
+    const m = Math.floor(sec / 60);
+    if (m >= 60) return `${Math.floor(m / 60)}h ${m % 60}m`;
+    if (m > 0) return `${m} min`;
+    return `${sec}s`;
+  }
+
+  function attemptBadgeHtml(info) {
+    if (info.count <= 0) return "";
+    const last = info.lastScore !== null ? ` • Last: ${Number(info.lastScore).toFixed(2)}/${info.maxScore}` : "";
+    return `<span class="pill-done">Attempted (${info.count})${last}</span>`;
+  }
+
+  function hideAllViews() {
+    ["view-home", "view-subject", "view-subject-mocks", "view-test", "view-results"].forEach((id) => {
+      document.getElementById(id).classList.add("hidden");
+    });
+  }
+
+  function renderSection() {
+    const area = document.getElementById("content-area");
+    area.innerHTML = "";
+
+    // CURRENT AFFAIRS MONTH-WISE TAB (starts Jan 2026)
+    if (activeExam === "ca") {
+      const gsRows = allQuestions.gs || [];
+      const caRows = gsRows.filter((q) => {
+        const s = (q.subject || "").toLowerCase();
+        const f = (q.source_file || "").toLowerCase();
+        return s.includes("current affairs") || f.includes("current") || f.includes("ca_");
+      });
+
+      const byMonth = {};
+      CA_DEFAULT_MONTHS.forEach((m) => (byMonth[m] = []));
+      const undated = [];
+
+      caRows.forEach((q) => {
+        const label = detectMonthYear(q);
+        if (label) {
+          if (!byMonth[label]) byMonth[label] = [];
+          byMonth[label].push(q);
+        } else {
+          undated.push(q);
         }
-        return `<tr><td>${s.name}</td><td>${c}</td><td>${w}</td><td>${sk}</td><td><strong>${score}</strong></td><td>${acc}%</td><td>${cutoffHtml}</td></tr>`;
-      }).join("");
+      });
 
-      const totalScore = Number((totalCorrect * posMark - totalWrong * negMark).toFixed(2));
-      const totalAcc = (totalCorrect + totalWrong) ? Math.round((totalCorrect / (totalCorrect + totalWrong)) * 100) : 0;
+      const monthKeys = Object.keys(byMonth).sort((a, b) => {
+        const [mA, yA] = a.split(" ");
+        const [mB, yB] = b.split(" ");
+        return Number(yA) - Number(yB) || MONTH_NAMES.indexOf(mA) - MONTH_NAMES.indexOf(mB);
+      });
 
-      document.getElementById("resSub").textContent = pick(activeTest, ["title", "test_title", "name"], "Mock Test");
-      document.getElementById("resScore").textContent = totalScore;
-      document.getElementById("resCorrect").textContent = totalCorrect;
-      document.getElementById("resWrong").textContent = totalWrong;
-      document.getElementById("resSkipped").textContent = totalSkipped;
-      document.getElementById("resAccuracy").textContent = `${totalAcc}%`;
-      document.getElementById("sectionBreakdownBody").innerHTML = rows;
-      document.getElementById("resStatusBadge").innerHTML = hasCutoffs
-        ? (anyCutoffFailed ? `<span class="badge red">Not Qualified (Sectional Cut-Off)</span>` : `<span class="badge green">Qualified All Sections</span>`)
-        : `<span class="badge green">Completed</span>`;
+      document.getElementById("loading-msg").textContent =
+        `Month-wise Current Affairs (from January 2026) • ${caRows.length} questions loaded.`;
 
-      showView("resultView");
+      const grid = document.createElement("div");
+      grid.className = "grid";
+
+      monthKeys.forEach((label) => {
+        const qs = byMonth[label];
+        const title = `Current Affairs — ${label}`;
+        addCard(
+          grid,
+          label,
+          qs.length,
+          qs.length * 72,
+          "+2 / -0.66",
+          () => launchTest(title, qs, qs.length * 72, "home"),
+          qs.length > 0 ? "Monthly Current Affairs PDF Test" : "Upload PDF for this month to activate"
+        );
+      });
+
+      if (undated.length > 0) {
+        const title = "Current Affairs — General / Mixed";
+        addCard(
+          grid,
+          "General / Mixed Current Affairs",
+          undated.length,
+          undated.length * 72,
+          "+2 / -0.66",
+          () => launchTest(title, undated, undated.length * 72, "home"),
+          "Unassigned month"
+        );
+      }
+
+      area.appendChild(grid);
+      return;
     }
 
-    function openSolutions() {
-      renderSolutions("all");
-      showView("solutionsView");
-    }
+    const rows = allQuestions[activeExam];
+    const isCsat = activeExam === "csat";
+    const secPerQ = isCsat ? 90 : 72;
+    const marking = isCsat ? "+2.5 / -0.83" : "+2 / -0.66";
+    const mapObj = isCsat ? CSAT_CHAPTERS : GS_CHAPTERS;
+    const subjects = Object.keys(mapObj);
 
-    function filterSolutions(type, btn) {
-      document.querySelectorAll("#solFilters .tab-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      renderSolutions(type);
-    }
+    document.getElementById("loading-msg").textContent =
+      `Showing ${rows.length} ready ${activeExam.toUpperCase()} questions (incomplete / missing-option rows hidden).`;
 
-    function renderSolutions(filter) {
-      const letters = ["A", "B", "C", "D", "E"];
-      const list = questions.map((q, idx) => {
-        const userAns = answers[idx];
-        const rightAns = getCorrectIdx(q);
-        const status = userAns === undefined ? "skipped" : (userAns === rightAns ? "correct" : "wrong");
-        return { q, idx, userAns, rightAns, status };
-      }).filter(item => filter === "all" || item.status === filter);
+    const grid = document.createElement("div");
+    grid.className = "grid";
 
-      document.getElementById("solutionsList").innerHTML = list.length ? list.map(it => {
-        const opts = getOptions(it.q);
-        const exp = getExplanation(it.q);
-        const badge = it.status === "correct"
-          ? `<span class="badge green">Correct</span>`
-          : it.status === "wrong"
-          ? `<span class="badge red">Incorrect</span>`
-          : `<span class="badge">Unattempted</span>`;
-        return `
-          <div class="card">
-            <div class="badge-row"><strong>Q${it.idx + 1}.</strong> ${badge}</div>
-            <div class="q-text" style="margin-bottom:10px;">${getQText(it.q)}</div>
-            <div class="options" style="margin-bottom:6px;">
-              ${opts.map((o, oi) => {
-                let cls = "option-btn";
-                if (oi === it.rightAns) cls += " correct";
-                else if (oi === it.userAns && it.userAns !== it.rightAns) cls += " wrong";
-                return `<div class="${cls}"><strong>${letters[oi] || oi+1}.</strong> ${o}</div>`;
-              }).join("")}
+    if (activeSection === "chapters") {
+      subjects.forEach((subj, idx) => {
+        const qs = rows.filter((q) => q.subject === subj);
+        const chCount = mapObj[subj].length;
+        const card = document.createElement("div");
+        card.className = "card clickable";
+        card.innerHTML = `
+          <div>
+            <div class="meta" style="margin-bottom:4px;">Subject ${idx + 1}</div>
+            <h3>${subj}</h3>
+            <div class="pill-row">
+              <span class="pill">${chCount} Chapters</span>
+              <span class="pill">${qs.length} Qs Ready</span>
+              <span class="pill">${marking}</span>
             </div>
-            ${exp ? `<div class="explanation"><strong>Solution:</strong> ${exp}</div>` : ""}
           </div>
+          <button class="btn" type="button">Open Chapters →</button>
         `;
-      }).join("") : `<div class="status">No questions in this filter.</div>`;
+        card.onclick = () => openSubjectView(subj);
+        grid.appendChild(card);
+      });
+      area.appendChild(grid);
+    } else if (activeSection === "subject-mocks") {
+      subjects.forEach((subj, idx) => {
+        const qs = rows.filter((q) => q.subject === subj);
+        const mockSets = qs.length > 0 ? Math.min(4, Math.max(1, Math.ceil(qs.length / 15))) : 0;
+        const card = document.createElement("div");
+        card.className = "card clickable";
+        card.innerHTML = `
+          <div>
+            <div class="meta" style="margin-bottom:4px;">Subject ${idx + 1} • Weighted Mock Series</div>
+            <h3>${subj}</h3>
+            <div class="pill-row">
+              <span class="pill">${mockSets} Mock${mockSets === 1 ? "" : "s"}</span>
+              <span class="pill">${qs.length} Qs Ready</span>
+              <span class="pill">${marking}</span>
+            </div>
+          </div>
+          <button class="btn" type="button" ${qs.length === 0 ? "disabled" : ""}>
+            ${qs.length === 0 ? "No Ready Qs" : "Open Subject Mocks →"}
+          </button>
+        `;
+        if (qs.length > 0) card.onclick = () => openSubjectMocksView(subj);
+        grid.appendChild(card);
+      });
+      area.appendChild(grid);
+    } else if (activeSection === "pyq") {
+      const grouped = {};
+      rows.forEach((q) => {
+        const key = q.source_file ? q.source_file.replace(/\.pdf$/i, "") : `${q.exam || "UPSC"} ${q.year || ""}`.trim();
+        if (!grouped[key]) grouped[key] = [];
+        grouped[key].push(q);
+      });
+      const keys = Object.keys(grouped).sort();
+      if (keys.length === 0) {
+        area.innerHTML = `<div class="meta">No PYQ papers ready yet.</div>`;
+        return;
+      }
+      keys.forEach((k) => {
+        const qs = grouped[k];
+        const title = k.replace(/_/g, " ");
+        addCard(grid, title, qs.length, qs.length * secPerQ, marking,
+          () => launchTest(title, qs, qs.length * secPerQ, "home")
+        );
+      });
+      area.appendChild(grid);
+    } else {
+      const presets = isCsat
+        ? [
+            { name: "CSAT Mock Test 1 (Sprint)", count: 25, time: 25 * 90 },
+            { name: "CSAT Mock Test 2 (Half-Length)", count: 40, time: 40 * 90 },
+            { name: "CSAT Mock Test 3 (Standard)", count: 60, time: 60 * 90 },
+            { name: "CSAT Mock Test 4 (Full Pattern)", count: 80, time: 7200 },
+          ]
+        : [
+            { name: "GS Mock Test 1 (Quick Weighted)", count: 25, time: 25 * 72 },
+            { name: "GS Mock Test 2 (Half-Length)", count: 50, time: 50 * 72 },
+            { name: "GS Mock Test 3 (Pre-Mains Bridge)", count: 75, time: 75 * 72 },
+            { name: "GS Mock Test 4 (Full UPSC Pattern)", count: 100, time: 7200 },
+          ];
+
+      const weightage = isCsat ? CSAT_WEIGHTAGE : GS_WEIGHTAGE;
+      presets.forEach((p, idx) => {
+        const actualCount = Math.min(rows.length, p.count);
+        const actualTime = actualCount === p.count ? p.time : actualCount * secPerQ;
+        const mockQs = actualCount > 0 ? buildWeightedMock(rows, actualCount, weightage, idx) : [];
+        addCard(
+          grid,
+          p.name,
+          actualCount,
+          actualTime,
+          marking,
+          () => launchTest(p.name, mockQs, actualTime, "home"),
+          `UPSC Weighted • ${isCsat ? "47% Quant/DI • 33% RC • 20% LR" : "Polity 15% • Econ 15% • Hist 16% • Geo 14% • Env 14% • Sci 14% • CA/IR 12%"}`
+        );
+      });
+      area.appendChild(grid);
+    }
+  }
+
+  function openSubjectView(subj) {
+    activeSubject = subj;
+    history.pushState({ view: "subject", subj }, "");
+    renderSubjectView();
+  }
+
+  function renderSubjectView() {
+    if (!activeSubject) return showHome();
+    const isCsat = activeExam === "csat";
+    const secPerQ = isCsat ? 90 : 72;
+    const marking = isCsat ? "+2.5 / -0.83" : "+2 / -0.66";
+    const stdChapters = (isCsat ? CSAT_CHAPTERS : GS_CHAPTERS)[activeSubject] || [];
+    const qs = allQuestions[activeExam].filter((q) => q.subject === activeSubject);
+    const { buckets, otherQs } = mapQuestionsToStandardChapters(activeSubject, qs, stdChapters);
+
+    document.getElementById("subj-view-title").textContent = activeSubject;
+    document.getElementById("subj-view-pills").innerHTML = `
+      <span class="pill">${stdChapters.length} Standard Chapters</span>
+      <span class="pill">${qs.length} Qs Ready</span>
+      <span class="pill">${marking}</span>
+    `;
+
+    const fullBtn = document.getElementById("subj-full-mock-btn");
+    fullBtn.disabled = qs.length === 0;
+    fullBtn.className = "btn";
+    fullBtn.textContent = qs.length === 0 ? "No Questions Yet" : "Open Subject Mocks →";
+    fullBtn.onclick = () => openSubjectMocksView(activeSubject);
+
+    const listEl = document.getElementById("subj-chapters-list");
+    listEl.innerHTML = "";
+
+    stdChapters.forEach((ch, idx) => {
+      const cQs = buckets[ch] || [];
+      const chTitle = `${activeSubject} — ${ch}`;
+      const info = getAttemptInfo(activeExam, chTitle);
+      const row = document.createElement("div");
+      row.className = "chapter-row " + (cQs.length > 0 ? "has-qs" : "no-qs");
+
+      const rightHtml = cQs.length > 0
+        ? `${attemptBadgeHtml(info)}
+           <span class="pill">${cQs.length} Qs</span>
+           <span class="pill">${formatDuration(cQs.length * secPerQ)}</span>
+           <button class="btn btn-sm ${info.count > 0 ? "btn-reattempt" : ""}" type="button">${info.count > 0 ? "Attempt " + (info.count + 1) : "Start Test"}</button>`
+        : `<span class="pill-empty">0 Qs — Coming Soon</span>`;
+
+      row.innerHTML = `
+        <div class="ch-left">
+          <span class="ch-num">${idx + 1}</span>
+          <strong>${ch}</strong>
+        </div>
+        <div class="ch-right">${rightHtml}</div>
+      `;
+      if (cQs.length > 0) {
+        row.onclick = () => launchTest(chTitle, cQs, cQs.length * secPerQ, "subject");
+      }
+      listEl.appendChild(row);
+    });
+
+    if (otherQs.length > 0) {
+      const chTitle = `${activeSubject} — Miscellaneous / Mixed Questions`;
+      const info = getAttemptInfo(activeExam, chTitle);
+      const row = document.createElement("div");
+      row.className = "chapter-row has-qs";
+      row.innerHTML = `
+        <div class="ch-left">
+          <span class="ch-num">+</span>
+          <strong>Miscellaneous / Mixed Questions</strong>
+        </div>
+        <div class="ch-right">
+          ${attemptBadgeHtml(info)}
+          <span class="pill">${otherQs.length} Qs</span>
+          <span class="pill">${formatDuration(otherQs.length * secPerQ)}</span>
+          <button class="btn btn-sm ${info.count > 0 ? "btn-reattempt" : ""}" type="button">${info.count > 0 ? "Attempt " + (info.count + 1) : "Start Test"}</button>
+        </div>
+      `;
+      row.onclick = () => launchTest(chTitle, otherQs, otherQs.length * secPerQ, "subject");
+      listEl.appendChild(row);
     }
 
-    function goHome() {
-      clearInterval(timerInterval);
-      showView("homeView");
-    }
-    function backToHub() {
-      clearInterval(timerInterval);
-      if (selectedExam) showView("examHubView");
-      else showView("homeView");
-    }
-    function backToResults() { showView("resultView"); }
+    hideAllViews();
+    document.getElementById("view-subject").classList.remove("hidden");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 
-    init();
-  </script>
+  function openSubjectMocksView(subj) {
+    activeSubject = subj;
+    history.pushState({ view: "subject-mocks", subj }, "");
+    renderSubjectMocksView();
+  }
+
+  function renderSubjectMocksView() {
+    if (!activeSubject) return showHome();
+    const isCsat = activeExam === "csat";
+    const secPerQ = isCsat ? 90 : 72;
+    const marking = isCsat ? "+2.5 / -0.83" : "+2 / -0.66";
+    const stdChapters = (isCsat ? CSAT_CHAPTERS : GS_CHAPTERS)[activeSubject] || [];
+    const qs = allQuestions[activeExam].filter((q) => q.subject === activeSubject);
+    const { buckets, otherQs } = mapQuestionsToStandardChapters(activeSubject, qs, stdChapters);
+
+    document.getElementById("subjmocks-view-title").textContent = `${activeSubject} — Full Subject Mocks`;
+    document.getElementById("subjmocks-view-pills").innerHTML = `
+      <span class="pill">Chapter-Balanced UPSC Pattern</span>
+      <span class="pill">${qs.length} Qs Ready</span>
+      <span class="pill">${marking}</span>
+    `;
+
+    const grid = document.getElementById("subjmocks-grid");
+    grid.innerHTML = "";
+
+    const subjectPresets = [
+      { label: "Mock 1 (Sprint)", count: 15 },
+      { label: "Mock 2 (Standard)", count: 30 },
+      { label: "Mock 3 (Deep Revision)", count: 50 },
+      { label: "Mock 4 (Complete Subject)", count: qs.length },
+    ];
+
+    subjectPresets.forEach((p, idx) => {
+      const actualCount = Math.min(qs.length, p.count);
+      const actualTime = actualCount * secPerQ;
+      const title = `${activeSubject} — ${p.label}`;
+      const mockQs = actualCount > 0 ? buildSubjectBalancedMock(buckets, otherQs, actualCount, idx) : [];
+      addCard(
+        grid,
+        title,
+        actualCount,
+        actualTime,
+        marking,
+        () => launchTest(title, mockQs, actualTime, "subject-mocks"),
+        "Balanced across all available chapters"
+      );
+    });
+
+    hideAllViews();
+    document.getElementById("view-subject-mocks").classList.remove("hidden");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function addCard(grid, title, count, durationSec, marking, onStart, subtitle) {
+    const info = getAttemptInfo(activeExam, title);
+    const btnText = count === 0
+      ? "Coming Soon"
+      : (info.count > 0 ? `Reattempt (Attempt ${info.count + 1})` : "Start Test");
+
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      <div>
+        ${subtitle ? `<div class="meta" style="margin-bottom:4px;">${subtitle}</div>` : ""}
+        <h3>${title}</h3>
+        <div class="pill-row">
+          <span class="pill">${count} Qs</span>
+          <span class="pill">${count > 0 ? formatDuration(durationSec) : "0 min"}</span>
+          <span class="pill">${marking}</span>
+          ${attemptBadgeHtml(info)}
+        </div>
+      </div>
+      <button class="btn ${info.count > 0 ? "btn-reattempt" : ""}" ${count === 0 ? "disabled" : ""}>${btnText}</button>
+    `;
+    if (count > 0) card.querySelector("button").onclick = onStart;
+    grid.appendChild(card);
+  }
+
+  function launchTest(title, questions, durationSeconds, originView) {
+    if (!questions || questions.length === 0) return;
+    history.pushState({ view: "test" }, "");
+    currentTest = questions;
+    currentTestTitle = title;
+    returnView = originView || "home";
+    currentAttemptNo = getAttemptInfo(activeExam, title).count + 1;
+    currentIndex = 0;
+    userAnswers = {};
+    reviewMarks = {};
+    visited = {};
+    totalDuration = durationSeconds;
+    secondsLeft = durationSeconds;
+    posMark = activeExam === "csat" ? 2.5 : 2;
+    negMark = activeExam === "csat" ? 0.83 : 0.66;
+
+    document.getElementById("test-title").textContent = `${title} (Attempt ${currentAttemptNo})`;
+    document.getElementById("test-marking").textContent = `${questions.length} Questions • +${posMark} / -${negMark}`;
+    document.getElementById("q-marks").textContent = `+${posMark} | -${negMark}`;
+
+    hideAllViews();
+    document.getElementById("view-test").classList.remove("hidden");
+
+    updateTimerText();
+    clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+      secondsLeft--;
+      updateTimerText();
+      if (secondsLeft <= 0) {
+        clearInterval(timerInterval);
+        submitTest();
+      }
+    }, 1000);
+
+    renderQuestion();
+  }
+
+  function updateTimerText() {
+    const h = Math.floor(secondsLeft / 3600);
+    const m = Math.floor((secondsLeft % 3600) / 60);
+    const s = secondsLeft % 60;
+    const str = h > 0
+      ? `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`
+      : `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    document.getElementById("test-timer").textContent = str;
+  }
+
+  function renderQuestion() {
+    const q = currentTest[currentIndex];
+    visited[q.id] = true;
+
+    document.getElementById("q-number").textContent = `Question ${currentIndex + 1} of ${currentTest.length}`;
+    const chLabel = q.chapter ? ` • ${q.chapter}` : "";
+    document.getElementById("q-meta").textContent = `${q.exam || "UPSC"}${q.year ? " " + q.year : ""} • ${q.subject || ""}${chLabel}`;
+    document.getElementById("q-text").textContent = cleanText(q.question_text);
+
+    const passageBox = document.getElementById("q-passage");
+    if (q.passage) {
+      passageBox.textContent = cleanText(q.passage);
+      passageBox.classList.remove("hidden");
+    } else {
+      passageBox.classList.add("hidden");
+    }
+
+    const optsEl = document.getElementById("q-options");
+    optsEl.innerHTML = "";
+    const opts = parseOptions(q.options);
+    ["A", "B", "C", "D"].forEach((key) => {
+      const val = opts[key];
+      if (!val) return;
+      const selected = userAnswers[q.id] === key;
+      const label = document.createElement("label");
+      label.className = "opt-label" + (selected ? " selected" : "");
+      label.innerHTML = `<input type="radio" name="opt" ${selected ? "checked" : ""} /> <div><strong>(${key})</strong> ${cleanText(val)}</div>`;
+      label.onclick = () => {
+        userAnswers[q.id] = key;
+        renderQuestion();
+      };
+      optsEl.appendChild(label);
+    });
+
+    let cAns = 0, cNotAns = 0, cRev = 0, cNv = 0;
+    const pal = document.getElementById("palette-grid");
+    pal.innerHTML = "";
+    currentTest.forEach((item, idx) => {
+      const btn = document.createElement("button");
+      let cls = "pal-btn";
+      if (reviewMarks[item.id]) { cls += " review"; cRev++; }
+      else if (userAnswers[item.id]) { cls += " answered"; cAns++; }
+      else if (visited[item.id]) { cls += " not-answered"; cNotAns++; }
+      else { cNv++; }
+      if (idx === currentIndex) cls += " current";
+      btn.className = cls;
+      btn.textContent = idx + 1;
+      btn.onclick = () => { currentIndex = idx; renderQuestion(); };
+      pal.appendChild(btn);
+    });
+
+    document.getElementById("cnt-ans").textContent = cAns;
+    document.getElementById("cnt-not-ans").textContent = cNotAns;
+    document.getElementById("cnt-rev").textContent = cRev;
+    document.getElementById("cnt-nv").textContent = cNv;
+  }
+
+  function clearResponse() {
+    delete userAnswers[currentTest[currentIndex].id];
+    renderQuestion();
+  }
+
+  function prevQ() {
+    if (currentIndex > 0) { currentIndex--; renderQuestion(); }
+  }
+
+  function nextQ() {
+    if (currentIndex < currentTest.length - 1) { currentIndex++; renderQuestion(); }
+  }
+
+  function markAndNext() {
+    const q = currentTest[currentIndex];
+    reviewMarks[q.id] = !reviewMarks[q.id];
+    if (currentIndex < currentTest.length - 1) currentIndex++;
+    renderQuestion();
+  }
+
+  function confirmExit() {
+    if (confirm("Exit this test without submitting?")) backFromResults();
+  }
+
+  function backFromResults() {
+    clearInterval(timerInterval);
+    if (returnView === "subject" && activeSubject) renderSubjectView();
+    else if (returnView === "subject-mocks" && activeSubject) renderSubjectMocksView();
+    else showHome();
+  }
+
+  async function saveAndRankAttempt(scoreNum, maxScoreNum, correct, wrong, skipped, timeTakenSec) {
+    const panel = document.getElementById("leaderboard-panel");
+    const studentName = (nameInput.value.trim() || "Aspirant").slice(0, 30);
+
+    try {
+      const { data: inserted, error: insErr } = await sb
+        .from("test_attempts")
+        .insert([{
+          exam: activeExam,
+          test_title: currentTestTitle,
+          student_name: studentName,
+          score: scoreNum,
+          max_score: maxScoreNum,
+          correct_count: correct,
+          wrong_count: wrong,
+          skipped_count: skipped,
+          time_taken_sec: timeTakenSec,
+        }])
+        .select()
+        .single();
+
+      if (insErr) throw insErr;
+
+      const { data: rows, error: selErr } = await sb
+        .from("test_attempts")
+        .select("id, student_name, score, time_taken_sec")
+        .eq("test_title", currentTestTitle)
+        .eq("exam", activeExam)
+        .order("score", { ascending: false })
+        .order("time_taken_sec", { ascending: true });
+
+      if (selErr) throw selErr;
+
+      const total = rows.length;
+      const rankIdx = rows.findIndex((r) => r.id === inserted.id);
+      const rank = rankIdx >= 0 ? rankIdx + 1 : total;
+      const percentile = total > 1 ? (((total - rank) / total) * 100).toFixed(1) : "100.0";
+
+      document.getElementById("rank-val").textContent = `#${rank} / ${total}`;
+      document.getElementById("pct-val").textContent = `${percentile}%ile`;
+
+      const top5 = rows.slice(0, 5);
+      let html = `<h3>Live Ranking & Top 5 Leaderboard</h3>
+        <div class="meta" style="margin-bottom:10px;">Your Rank: <strong>#${rank} out of ${total}</strong> (${percentile} percentile)</div>
+        <table class="lb-table">
+          <thead><tr><th>#</th><th>Name</th><th>Score</th><th>Time</th></tr></thead>
+          <tbody>`;
+      top5.forEach((r, i) => {
+        const isMe = r.id === inserted.id;
+        html += `<tr class="${isMe ? "me" : ""}">
+          <td>${i + 1}</td>
+          <td>${r.student_name || "Aspirant"}${isMe ? " (You)" : ""}</td>
+          <td>${Number(r.score).toFixed(2)}</td>
+          <td>${formatDuration(r.time_taken_sec)}</td>
+        </tr>`;
+      });
+      html += `</tbody></table>`;
+      panel.innerHTML = html;
+    } catch (err) {
+      document.getElementById("rank-val").textContent = "—";
+      document.getElementById("pct-val").textContent = "—";
+      panel.innerHTML = `<h3>Live Ranking</h3><div class="meta">Error: ${err.message}</div>`;
+    }
+  }
+
+  function submitTest() {
+    clearInterval(timerInterval);
+    history.pushState({ view: "results" }, "");
+    const timeTakenSec = Math.max(1, totalDuration - secondsLeft);
+    let correct = 0, wrong = 0, skipped = 0;
+    const solList = document.getElementById("solutions-list");
+    solList.innerHTML = "";
+
+    currentTest.forEach((q, idx) => {
+      const picked = userAnswers[q.id];
+      const ans = String(q.correct_answer || "").trim().toUpperCase();
+      const opts = parseOptions(q.options);
+      const statusKey = !picked ? "skipped" : (picked === ans ? "correct" : "wrong");
+      let statusHtml = "";
+      if (statusKey === "skipped") {
+        skipped++;
+        statusHtml = `<span class="meta">Unanswered</span>`;
+      } else if (statusKey === "correct") {
+        correct++;
+        statusHtml = `<span class="correct-tag">Correct (You picked ${picked})</span>`;
+      } else {
+        wrong++;
+        statusHtml = `<span class="wrong-tag">Wrong (You picked ${picked}, Correct: ${ans})</span>`;
+      }
+
+      const card = document.createElement("div");
+      card.className = `sol-card sol-${statusKey}`;
+      card.dataset.status = statusKey;
+      card.innerHTML = `
+        <div style="display:flex; justify-content:space-between; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+          <strong>Q${idx + 1}. ${q.subject || ""}${q.chapter ? " — " + q.chapter : ""}</strong>
+          ${statusHtml}
+        </div>
+        <div style="white-space:pre-wrap; margin-bottom:10px;">${cleanText(q.question_text)}</div>
+        <div class="meta">
+          A) ${cleanText(opts.A)} &nbsp;|&nbsp;
+          B) ${cleanText(opts.B)} &nbsp;|&nbsp;
+          C) ${cleanText(opts.C)} &nbsp;|&nbsp;
+          D) ${cleanText(opts.D)}
+        </div>
+        <div class="sol-exp">${q.explanation || ""}</div>
+      `;
+      solList.appendChild(card);
+    });
+
+    const attemptedCount = correct + wrong;
+    const filterBar = document.getElementById("sol-filters");
+    const filters = [
+      { key: "all", label: `All (${currentTest.length})` },
+      { key: "attempted", label: `Attempted (${attemptedCount})` },
+      { key: "correct", label: `Correct (${correct})` },
+      { key: "wrong", label: `Wrong (${wrong})` },
+      { key: "skipped", label: `Skipped (${skipped})` },
+    ];
+    filterBar.innerHTML = filters
+      .map((f, i) => `<button type="button" class="sol-filter-btn${i === 0 ? " active" : ""}" data-filter="${f.key}">${f.label}</button>`)
+      .join("");
+
+    filterBar.querySelectorAll(".sol-filter-btn").forEach((btn) => {
+      btn.onclick = () => {
+        filterBar.querySelectorAll(".sol-filter-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const mode = btn.dataset.filter;
+        solList.querySelectorAll(".sol-card").forEach((c) => {
+          const st = c.dataset.status;
+          const show =
+            mode === "all" ||
+            (mode === "attempted" && (st === "correct" || st === "wrong")) ||
+            st === mode;
+          c.classList.toggle("hidden", !show);
+        });
+      };
+    });
+
+    const scoreNum = Number((correct * posMark - wrong * negMark).toFixed(2));
+    const maxScoreNum = currentTest.length * posMark;
+    const attemptCount = recordAttempt(activeExam, currentTestTitle, scoreNum, maxScoreNum);
+
+    document.getElementById("results-title").textContent = `${currentTestTitle} — Attempt ${attemptCount} Results`;
+    const backBtn = document.getElementById("res-back-subj");
+    if (returnView === "subject" && activeSubject) {
+      backBtn.textContent = "← Back to Chapters";
+      backBtn.classList.remove("hidden");
+    } else if (returnView === "subject-mocks" && activeSubject) {
+      backBtn.textContent = "← Back to Subject Mocks";
+      backBtn.classList.remove("hidden");
+    } else {
+      backBtn.classList.add("hidden");
+    }
+
+    document.getElementById("summary-bar").innerHTML = `
+      <div class="stat-box"><h2>${scoreNum.toFixed(2)} / ${maxScoreNum.toFixed(0)}</h2><div class="meta">Score (+${posMark} / -${negMark})</div></div>
+      <div class="stat-box"><h2 id="rank-val">...</h2><div class="meta">Rank (out of total)</div></div>
+      <div class="stat-box"><h2 id="pct-val">...</h2><div class="meta">Percentile</div></div>
+      <div class="stat-box"><h2 style="color:var(--green)">${correct}</h2><div class="meta">Correct</div></div>
+      <div class="stat-box"><h2 style="color:var(--red)">${wrong}</h2><div class="meta">Wrong</div></div>
+      <div class="stat-box"><h2>${skipped}</h2><div class="meta">Skipped</div></div>
+    `;
+
+    const cutoffs = activeExam === "csat" ? CSAT_CUTOFFS : GS_CUTOFFS;
+    let cHtml = `<h3>UPSC 2026–27 Cut-Off Check (Scaled to ${maxScoreNum.toFixed(0)} marks)</h3>`;
+    cutoffs.forEach((c) => {
+      const req = Number((maxScoreNum * c.pct).toFixed(2));
+      const passed = scoreNum >= req;
+      const tagClass = passed ? (c.isSafe ? "tag-safe" : "tag-pass") : "tag-fail";
+      const tagText = passed ? (c.isSafe ? "SAFE" : (activeExam === "csat" ? "QUALIFIED" : "CLEARED")) : "NOT CLEARED";
+      cHtml += `<div class="cutoff-row">
+        <div><strong>${c.label}</strong> <span class="meta">(${c.ref})</span></div>
+        <div><span class="meta" style="margin-right:8px;">Need ${req}</span><span class="${tagClass}">${tagText}</span></div>
+      </div>`;
+    });
+    document.getElementById("cutoff-panel").innerHTML = cHtml;
+
+    hideAllViews();
+    document.getElementById("view-results").classList.remove("hidden");
+
+    saveAndRankAttempt(scoreNum, maxScoreNum, correct, wrong, skipped, timeTakenSec);
+  }
+
+  function showHome() {
+    clearInterval(timerInterval);
+    activeSubject = null;
+    hideAllViews();
+    document.getElementById("view-home").classList.remove("hidden");
+    renderSection();
+  }
+
+  window.addEventListener("popstate", () => {
+    const inTest = !document.getElementById("view-test").classList.contains("hidden");
+    const inResults = !document.getElementById("view-results").classList.contains("hidden");
+    const inSubj = !document.getElementById("view-subject").classList.contains("hidden");
+    const inSubjMocks = !document.getElementById("view-subject-mocks").classList.contains("hidden");
+    if (inTest || inResults) {
+      backFromResults();
+    } else if (inSubj || inSubjMocks) {
+      showHome();
+    }
+  });
+
+  loadExamData("gs");
+</script>
 </body>
 </html>
