@@ -466,7 +466,6 @@
     }
 
     renderAuthBar();
-    // Re-render current list view so FREE/PRO badges update immediately
     if (!document.getElementById("view-home").classList.contains("hidden")) renderSection();
     if (!document.getElementById("view-subject").classList.contains("hidden")) renderSubjectView();
     if (!document.getElementById("view-subject-mocks").classList.contains("hidden")) renderSubjectMocksView();
@@ -593,7 +592,6 @@
     statusMsg.style.color = "var(--muted)";
     statusMsg.textContent = "";
 
-    // Dynamically inject Razorpay Subscription Button so the script executes every time modal opens
     const container = document.getElementById("rzp-button-container");
     container.innerHTML = "";
     const form = document.createElement("form");
@@ -640,7 +638,7 @@
     { label: "Qualifying (All Categories)", pct: 0.33, ref: "66 / 200" },
   ];
 
-  // UPSC 2024–2026 Weighted Blueprint for Full Mocks
+  // UPSC 2024–2026 Weighted Blueprint for Full Mocks & PYQs
   const GS_WEIGHTAGE = [
     { subjects: ["Indian Polity & Constitution", "Governance, Public Policy & Rights Issues"], pct: 0.15 },
     { subjects: ["Indian Economy", "Budget, Schemes & Social Development"], pct: 0.15 },
@@ -656,14 +654,12 @@
     { subjects: ["CSAT - Logical Reasoning & Analytical Ability", "CSAT - Decision Making & Interpersonal Skills"], pct: 0.20 },
   ];
 
-  // Month list for Current Affairs (starts Jan 2026)
   const MONTH_NAMES = [
     "January", "February", "March", "April", "May", "June",
     "July", "August", "September", "October", "November", "December"
   ];
   const CA_DEFAULT_MONTHS = MONTH_NAMES.map((m) => `${m} 2026`);
 
-  // Master Standard-Book / Testbook Sequence Chapters
   const GS_CHAPTERS = {
     "Ancient History": [
       "Prehistoric Period (Palaeolithic, Mesolithic, Neolithic, Chalcolithic)",
@@ -1043,7 +1039,7 @@
     ]
   };
 
-  let activeExam = "gs"; // "gs" | "csat" | "ca"
+  let activeExam = "gs";
   let activeSection = "chapters";
   let activeSubject = null;
   let allQuestions = { gs: [], csat: [] };
@@ -1061,7 +1057,6 @@
   let posMark = 2;
   let negMark = 0.66;
 
-  // Attempt History (localStorage)
   const HISTORY_KEY = "sf_attempt_history_v1";
   function getHistory() {
     try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || "{}"); }
@@ -1087,9 +1082,15 @@
     localStorage.setItem("sf_student_name", nameInput.value.trim());
   });
 
+  // UPGRADE 1: Clean List-I / List-II & Statement formatting
   function cleanText(str) {
     if (!str) return "";
-    return String(str).replace(/\r/g, "").replace(/\n(?!\s*(\d+\.|[•\-]|Statement|List|Codes?|Which|How many))/g, " ").replace(/  +/g, " ").trim();
+    return String(str)
+      .replace(/\r/g, "")
+      .replace(/\n(?!\s*(\d+\.|[•\-]|Statement|List|Codes?|Which|How many))/g, " ")
+      .replace(/\s+(List-I{1,2}|Codes?:|Statement-I{1,2})/gi, "\n$1")
+      .replace(/  +/g, " ")
+      .trim();
   }
 
   function parseOptions(raw) {
@@ -1107,9 +1108,21 @@
     };
   }
 
-  function hasValidOptions(q) {
+  // UPGRADE 2: Hide incomplete statement-less & map-less rows
+  function isQuestionComplete(q) {
     const opts = parseOptions(q.options);
-    return Boolean(opts.A && opts.B && opts.C && opts.D);
+    if (!(opts.A && opts.B && opts.C && opts.D)) return false;
+
+    const txt = String(q.question_text || "").trim();
+    const low = txt.toLowerCase();
+    const hasList = /\b1[\.\)]\s|\bi\.\s|\ba\.\s|list-i|statement-i/i.test(txt);
+
+    if (txt.length < 40) return false;
+    if (low.includes("statements given above") && !hasList) return false;
+    if (low.includes("following pairs") && !hasList) return false;
+    if ((low.includes("given map") || low.includes("shown in the figure")) && !q.image_url) return false;
+
+    return true;
   }
 
   function normTokens(str) {
@@ -1189,64 +1202,42 @@
     return null;
   }
 
-  function buildWeightedMock(pool, targetCount, weightage, seedIndex) {
-    const picked = [];
+  // UPGRADE 3: Non-overlapping, UPSC-weighted generator for Full Mocks & PYQs
+  function buildNonOverlappingWeightedMocks(pool, targetCount, weightage) {
     const usedIds = new Set();
-    const len = Math.max(1, pool.length);
-    const shift = (seedIndex * 17) % len;
-    const rotated = [...pool.slice(shift), ...pool.slice(0, shift)];
+    const mocks = [];
+    const totalPossible = Math.ceil(pool.length / targetCount);
 
-    weightage.forEach((group) => {
-      const want = Math.max(1, Math.round(targetCount * group.pct));
-      const groupQs = rotated.filter((q) => group.subjects.includes(q.subject) && !usedIds.has(q.id));
-      groupQs.slice(0, want).forEach((q) => {
-        picked.push(q);
-        usedIds.add(q.id);
+    for (let m = 0; m < totalPossible; m++) {
+      const picked = [];
+
+      weightage.forEach((group) => {
+        const want = Math.max(1, Math.round(targetCount * group.pct));
+        const groupQs = pool.filter(
+          (q) => group.subjects.includes(q.subject) && !usedIds.has(q.id)
+        );
+        groupQs.slice(0, want).forEach((q) => {
+          if (picked.length < targetCount) {
+            picked.push(q);
+            usedIds.add(q.id);
+          }
+        });
       });
-    });
 
-    if (picked.length < targetCount) {
-      for (const q of rotated) {
-        if (picked.length >= targetCount) break;
-        if (!usedIds.has(q.id)) {
-          picked.push(q);
-          usedIds.add(q.id);
-        }
-      }
-    }
-    return shuffle(picked).slice(0, targetCount);
-  }
-
-  function buildSubjectBalancedMock(buckets, otherQs, targetCount, seedIndex) {
-    const chapterArrays = Object.values(buckets).filter((arr) => arr.length > 0);
-    if (otherQs.length > 0) chapterArrays.push(otherQs);
-    if (chapterArrays.length === 0) return [];
-
-    const rotatedArrays = chapterArrays.map((arr) => {
-      const s = (seedIndex * 3) % arr.length;
-      return [...arr.slice(s), ...arr.slice(0, s)];
-    });
-
-    const picked = [];
-    const usedIds = new Set();
-    let round = 0;
-    let addedInRound = true;
-    while (picked.length < targetCount && addedInRound) {
-      addedInRound = false;
-      for (const arr of rotatedArrays) {
-        if (picked.length >= targetCount) break;
-        if (round < arr.length) {
-          const q = arr[round];
+      if (picked.length < targetCount) {
+        for (const q of pool) {
+          if (picked.length >= targetCount) break;
           if (!usedIds.has(q.id)) {
             picked.push(q);
             usedIds.add(q.id);
-            addedInRound = true;
           }
         }
       }
-      round++;
+
+      if (picked.length === 0) break;
+      mocks.push(shuffle(picked));
     }
-    return shuffle(picked);
+    return mocks;
   }
 
   async function loadExamData(exam) {
@@ -1268,7 +1259,7 @@
       return;
     }
 
-    allQuestions[dataKey] = (data || []).filter(hasValidOptions);
+    allQuestions[dataKey] = (data || []).filter(isQuestionComplete);
     renderSection();
   }
 
@@ -1328,7 +1319,6 @@
     const area = document.getElementById("content-area");
     area.innerHTML = "";
 
-    // CURRENT AFFAIRS MONTH-WISE TAB (starts Jan 2026)
     if (activeExam === "ca") {
       const gsRows = allQuestions.gs || [];
       const caRows = gsRows.filter((q) => {
@@ -1405,7 +1395,7 @@
     const subjects = Object.keys(mapObj);
 
     document.getElementById("loading-msg").textContent =
-      `Showing ${rows.length} ready ${activeExam.toUpperCase()} questions (incomplete / missing-option rows hidden).`;
+      `Showing ${rows.length} ready ${activeExam.toUpperCase()} questions (incomplete / missing-statement / missing-map rows hidden).`;
 
     const grid = document.createElement("div");
     grid.className = "grid";
@@ -1434,14 +1424,15 @@
       });
       area.appendChild(grid);
     } else if (activeSection === "subject-mocks") {
+      const maxPerTest = isCsat ? 80 : 100;
       subjects.forEach((subj, idx) => {
         const qs = rows.filter((q) => q.subject === subj);
-        const mockSets = qs.length > 0 ? Math.min(4, Math.max(1, Math.ceil(qs.length / 15))) : 0;
+        const mockSets = qs.length > 0 ? Math.ceil(qs.length / maxPerTest) : 0;
         const card = document.createElement("div");
         card.className = "card clickable";
         card.innerHTML = `
           <div>
-            <div class="meta" style="margin-bottom:4px;">Subject ${idx + 1} • Weighted Mock Series</div>
+            <div class="meta" style="margin-bottom:4px;">Subject ${idx + 1} • Unique Non-Repeating Sets</div>
             <h3>${subj}</h3>
             <div class="pill-row">
               <span class="pill-free">Mock 1 FREE</span>
@@ -1459,60 +1450,78 @@
       });
       area.appendChild(grid);
     } else if (activeSection === "pyq") {
+      // UPGRADE 4: Non-overlapping, UPSC-weighted PYQ papers capped at 100 (GS) / 80 (CSAT)
+      const maxPerTest = isCsat ? 80 : 100;
+      const weightage = isCsat ? CSAT_WEIGHTAGE : GS_WEIGHTAGE;
+      const patternNote = isCsat
+        ? "47% Quant/DI • 33% RC • 20% LR"
+        : "Polity 15% • Econ 15% • Hist 16% • Geo 14% • Env 14% • Sci 14% • CA/IR 12%";
+
       const grouped = {};
       rows.forEach((q) => {
-        const key = q.source_file ? q.source_file.replace(/\.pdf$/i, "") : `${q.exam || "UPSC"} ${q.year || ""}`.trim();
+        const key = q.source_file
+          ? q.source_file.replace(/\.pdf$/i, "")
+          : `${q.exam || "UPSC"} ${q.year || ""}`.trim();
         if (!grouped[key]) grouped[key] = [];
         grouped[key].push(q);
       });
+
       const keys = Object.keys(grouped).sort();
       if (keys.length === 0) {
         area.innerHTML = `<div class="meta">No PYQ papers ready yet.</div>`;
         return;
       }
-      keys.forEach((k, idx) => {
+
+      let cardIdx = 0;
+      keys.forEach((k) => {
         const qs = grouped[k];
-        const title = k.replace(/_/g, " ");
-        addCard(
-          grid,
-          title,
-          qs.length,
-          qs.length * secPerQ,
-          marking,
-          () => launchTest(title, qs, qs.length * secPerQ, "home"),
-          null,
-          idx === 0
-        );
+        const baseTitle = k.replace(/_/g, " ");
+        const pyqSets = buildNonOverlappingWeightedMocks(qs, maxPerTest, weightage);
+
+        pyqSets.forEach((chunk, p) => {
+          const actualTime = chunk.length === maxPerTest ? 7200 : chunk.length * secPerQ;
+          const title = pyqSets.length === 1 ? baseTitle : `${baseTitle} — Paper ${p + 1}`;
+          addCard(
+            grid,
+            title,
+            chunk.length,
+            actualTime,
+            marking,
+            () => launchTest(title, chunk, actualTime, "home"),
+            `Unique Qs • UPSC Weighted (${patternNote})`,
+            cardIdx === 0
+          );
+          cardIdx++;
+        });
       });
       area.appendChild(grid);
     } else {
-      const presets = isCsat
-        ? [
-            { name: "CSAT Mock Test 1 (Sprint)", count: 25, time: 25 * 90 },
-            { name: "CSAT Mock Test 2 (Half-Length)", count: 40, time: 40 * 90 },
-            { name: "CSAT Mock Test 3 (Standard)", count: 60, time: 60 * 90 },
-            { name: "CSAT Mock Test 4 (Full Pattern)", count: 80, time: 7200 },
-          ]
-        : [
-            { name: "GS Mock Test 1 (Quick Weighted)", count: 25, time: 25 * 72 },
-            { name: "GS Mock Test 2 (Half-Length)", count: 50, time: 50 * 72 },
-            { name: "GS Mock Test 3 (Pre-Mains Bridge)", count: 75, time: 75 * 72 },
-            { name: "GS Mock Test 4 (Full UPSC Pattern)", count: 100, time: 7200 },
-          ];
-
+      // UPGRADE 4: Non-overlapping, UPSC-weighted Full Mocks capped at 100 (GS) / 80 (CSAT)
+      const maxPerMock = isCsat ? 80 : 100;
       const weightage = isCsat ? CSAT_WEIGHTAGE : GS_WEIGHTAGE;
-      presets.forEach((p, idx) => {
-        const actualCount = Math.min(rows.length, p.count);
-        const actualTime = actualCount === p.count ? p.time : actualCount * secPerQ;
-        const mockQs = actualCount > 0 ? buildWeightedMock(rows, actualCount, weightage, idx) : [];
+      const mockSets = buildNonOverlappingWeightedMocks(rows, maxPerMock, weightage);
+      const patternNote = isCsat
+        ? "47% Quant/DI • 33% RC • 20% LR"
+        : "Polity 15% • Econ 15% • Hist 16% • Geo 14% • Env 14% • Sci 14% • CA/IR 12%";
+
+      if (mockSets.length === 0) {
+        area.innerHTML = `<div class="meta">No ready questions available for mocks yet.</div>`;
+        return;
+      }
+
+      mockSets.forEach((mockQs, idx) => {
+        const actualCount = mockQs.length;
+        const actualTime = actualCount === maxPerMock ? 7200 : actualCount * secPerQ;
+        const label = actualCount === maxPerMock ? "Full Pattern" : "Remaining Set";
+        const name = `${isCsat ? "CSAT" : "GS"} Mock Test ${idx + 1} (${label})`;
         addCard(
           grid,
-          p.name,
+          name,
           actualCount,
           actualTime,
           marking,
-          () => launchTest(p.name, mockQs, actualTime, "home"),
-          `UPSC Weighted • ${isCsat ? "47% Quant/DI • 33% RC • 20% LR" : "Polity 15% • Econ 15% • Hist 16% • Geo 14% • Env 14% • Sci 14% • CA/IR 12%"}`,
+          () => launchTest(name, mockQs, actualTime, "home"),
+          `Unique Qs • UPSC Weighted (${patternNote})`,
           idx === 0
         );
       });
@@ -1626,18 +1635,17 @@
     renderSubjectMocksView();
   }
 
+  // UPGRADE 4 (Subject Mocks): Split into unique non-overlapping 100-Q (GS) / 80-Q (CSAT) sets
   function renderSubjectMocksView() {
     if (!activeSubject) return showHome();
     const isCsat = activeExam === "csat";
     const secPerQ = isCsat ? 90 : 72;
     const marking = isCsat ? "+2.5 / -0.83" : "+2 / -0.66";
-    const stdChapters = (isCsat ? CSAT_CHAPTERS : GS_CHAPTERS)[activeSubject] || [];
     const qs = allQuestions[activeExam].filter((q) => q.subject === activeSubject);
-    const { buckets, otherQs } = mapQuestionsToStandardChapters(activeSubject, qs, stdChapters);
 
     document.getElementById("subjmocks-view-title").textContent = `${activeSubject} — Full Subject Mocks`;
     document.getElementById("subjmocks-view-pills").innerHTML = `
-      <span class="pill">Chapter-Balanced UPSC Pattern</span>
+      <span class="pill">Non-Overlapping Sets</span>
       <span class="pill">${qs.length} Qs Ready</span>
       <span class="pill">${marking}</span>
     `;
@@ -1645,29 +1653,28 @@
     const grid = document.getElementById("subjmocks-grid");
     grid.innerHTML = "";
 
-    const subjectPresets = [
-      { label: "Mock 1 (Sprint)", count: 15 },
-      { label: "Mock 2 (Standard)", count: 30 },
-      { label: "Mock 3 (Deep Revision)", count: 50 },
-      { label: "Mock 4 (Complete Subject)", count: qs.length },
-    ];
+    const maxPerTest = isCsat ? 80 : 100;
+    const shuffledQs = shuffle(qs);
+    const numSets = Math.ceil(qs.length / maxPerTest);
 
-    subjectPresets.forEach((p, idx) => {
-      const actualCount = Math.min(qs.length, p.count);
-      const actualTime = actualCount * secPerQ;
-      const title = `${activeSubject} — ${p.label}`;
-      const mockQs = actualCount > 0 ? buildSubjectBalancedMock(buckets, otherQs, actualCount, idx) : [];
+    for (let i = 0; i < numSets; i++) {
+      const chunk = shuffledQs.slice(i * maxPerTest, (i + 1) * maxPerTest);
+      const actualCount = chunk.length;
+      const actualTime = actualCount === maxPerTest ? 7200 : actualCount * secPerQ;
+      const title = numSets === 1
+        ? `${activeSubject} — Subject Mock`
+        : `${activeSubject} — Mock ${i + 1} of ${numSets}`;
       addCard(
         grid,
         title,
         actualCount,
         actualTime,
         marking,
-        () => launchTest(title, mockQs, actualTime, "subject-mocks"),
-        "Balanced across all available chapters",
-        idx === 0
+        () => launchTest(title, chunk, actualTime, "subject-mocks"),
+        `Unique Qs • Max ${maxPerTest} Qs (UPSC Pattern)`,
+        i === 0
       );
-    });
+    }
 
     hideAllViews();
     document.getElementById("view-subject-mocks").classList.remove("hidden");
@@ -1765,6 +1772,18 @@
     const chLabel = q.chapter ? ` • ${q.chapter}` : "";
     document.getElementById("q-meta").textContent = `${q.exam || "UPSC"}${q.year ? " " + q.year : ""} • ${q.subject || ""}${chLabel}`;
     document.getElementById("q-text").textContent = cleanText(q.question_text);
+
+    // UPGRADE 5: Render uploaded map / diagram images
+    const oldImg = document.getElementById("q-image");
+    if (oldImg) oldImg.remove();
+    if (q.image_url) {
+      const img = document.createElement("img");
+      img.id = "q-image";
+      img.src = q.image_url;
+      img.alt = "Question diagram or map";
+      img.style.cssText = "max-width:100%; border-radius:8px; margin-bottom:16px; border:1px solid var(--border);";
+      document.getElementById("q-text").after(img);
+    }
 
     const passageBox = document.getElementById("q-passage");
     if (q.passage) {
@@ -1944,6 +1963,7 @@
           ${statusHtml}
         </div>
         <div style="white-space:pre-wrap; margin-bottom:10px;">${cleanText(q.question_text)}</div>
+        ${q.image_url ? `<img src="${q.image_url}" alt="Question diagram" style="max-width:100%; border-radius:8px; margin-bottom:10px; border:1px solid var(--border);" />` : ""}
         <div class="meta">
           A) ${cleanText(opts.A)} &nbsp;|&nbsp;
           B) ${cleanText(opts.B)} &nbsp;|&nbsp;
