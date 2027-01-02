@@ -1310,6 +1310,7 @@
     const { data, error } = await sb
       .from(table)
       .select("*")
+      .eq("needs_review", false)
       .not("correct_answer", "is", null)
       .not("explanation", "is", null)
       .not("options", "is", null)
